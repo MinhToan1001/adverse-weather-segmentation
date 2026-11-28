@@ -10,6 +10,13 @@
 | [06_k2_evaluate_report.ipynb](06_k2_evaluate_report.ipynb) | Đọc ZIP checkpoint đã hoàn thành để chỉ evaluate và xuất PNG/SVG; không train lại |
 | [07_k2_aug_legacy_train_eval.ipynb](07_k2_aug_legacy_train_eval.ipynb) | Đối chứng B0+K1, legacy20epoch/seed42; tự audit với B0 rồi đánh giá |
 | [08_k2_film_legacy_train_eval.ipynb](08_k2_film_legacy_train_eval.ipynb) | Đối chứng B0+K1+FiLM, không loss điều kiện; cùng recipe20epoch |
+| [09_weather_drift_pilot.ipynb](09_weather_drift_pilot.ipynb) | Pilot nguồn: phân tích hướng sai lệch feature, sau đó chín đối chứng decoder-side với encoder cố định |
+
+Notebook09 nằm trên nhánh `codex/weather-drift-pilot`, đã đồng bộ main tại e005ba5.
+Mặc định chỉ diagnosis; không train lại B0/B2/DeepLab, không đọc ACDC. Gắn Cityscapes
+và ZIP baseline B0 đã hoàn thành. Đây là pilot 64fit/32holdout recording-disjoint
+trong Cityscapes TRAIN, không phải benchmark val500/ACDC. [Phạm vi, đối chứng và cổng
+quyết định](../docs/WEATHER_DRIFT_PILOT.md). Không tự chạy các control trước khi đọc diagnosis.
 
 K1 là phần mở rộng trên nhánh riêng. Notebook03 chỉ cần CPU + Internet, có demo với khoảng cách tổng hợp đã biết và preview ảnh Cityscapes train nếu được gắn vào input. Fog cần metric distance hoặc disparity/camera; thiếu độ sâu thì bỏ riêng fog. [Cách chạy và giới hạn](../docs/K1_WEATHER.md).
 
