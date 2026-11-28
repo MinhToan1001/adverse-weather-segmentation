@@ -25,9 +25,9 @@ Cách làm này gọi là **Domain Generalization (DG)**: học ở điều ki�
 | Checkpoint và tiếp tục train | Lưu best/last, trạng thái optimizer và RNG; xuất ZIP sau mỗi epoch hoàn thành |
 | Đánh giá và trực quan hóa | mIoU từng lớp/thời tiết, learning curves, ảnh nhãn/dự đoán/lỗi và độ tự tin |
 | Demo Node.js | Upload ảnh, xem mask/overlay, tải kết quả; hiện dùng checkpoint B2 **lịch sử** trên CPU |
-| Kết quả DG mới | **Chưa có đủ sáu lượt train GPU; chưa chứng minh phương pháp cải thiện mIoU** |
+| Kết quả DG mới | **B2 đủ3/3 nhánh; đã nhận tổng5/6 nhánh đủ20epoch; chưa đánh giá ACDC** |
 
-Code đã qua kiểm thử phần mềm và chạy thử CPU với ít ảnh thật. Điều đó xác nhận pipeline hoạt động ở phạm vi đã thử, chưa xác nhận hội tụ hay chất lượng trên GPU. [Bằng chứng và kết quả](results/README.md).
+Theo các ZIP đã nghiệm thu ngày22/11, **B2 baseline/aug/consistency20 đạt73,98%/74,37%/74,44%; DeepLab baseline/aug20 đạt71,82%/72,08% Cityscapes val500**. B2 đã hoàn thành; artifact DeepLab gần nhất có consistency4/20epoch. [B2](results/dg_segformer_b2_seed42/README.md) · [DeepLab](results/dg_deeplabv3plus_resnet50_seed42/README.md). Cần DeepLab consistency đủ20epoch để khóa sáu candidate rồi đánh giá ACDC; không dùng điểm selection để nhận là cải thiện thời tiết xấu. [Bằng chứng và kết quả](results/README.md).
 
 ## Dữ liệu được dùng thế nào?
 
@@ -53,6 +53,8 @@ Cả B2 và DeepLab đều chạy đủ ba chiến thuật, **khởi tạo độ
 
 ## Thành viên mới bắt đầu từ đâu?
 
+**Được giao chạy tiếp DeepLab consistency:** dùng [03_resume_deeplab_consistency.ipynb](notebooks/03_resume_deeplab_consistency.ipynb) và thêm input Cityscapes. Wrapper tự tải checkpoint `20/20/4` từ [GitHub Release](https://github.com/MinhToan1001/adverse-weather-segmentation/releases/tag/deeplab-dg-seed42-resume-e4), kiểm hash, tạo lại mask từ Cityscapes rồi tiếp tục consistency từepoch5. [Hướng dẫn input và Save & Run All](notebooks/README.md#thành-viên-chạy-tiếp-deeplab-consistency). Nếu đã có ZIP kết quả DeepLab trong input, notebook ưu tiên dùng bản đó.
+
 1. Đọc trang này để nắm bài toán, phạm vi dữ liệu và trạng thái thật.
 2. Đọc [luồng code](docs/READING_GUIDE.md), rồi [quy ước dữ liệu](docs/DATA_CONTRACT.md).
 3. Đọc [phương pháp DG](docs/DG_METHOD.md) để hiểu cách train và các phép so sánh.
@@ -69,7 +71,7 @@ src/training/    Trainer, loss, optimizer, DG và checkpoint dùng chung
 src/experiments/ Ghép config, chặn dùng sai dữ liệu, khóa kết quả
 src/evaluation/  Metrics và xuất ảnh đánh giá
 scripts/         Lệnh chuẩn bị, chạy suite, đánh giá và tạo notebook
-notebooks/       Hai notebook hiện hành: một B2, một DeepLab
+notebooks/       Hai notebook train + wrapper resume DeepLab consistency
 web/             Node.js API/giao diện + Python inference
 tests/           Kiểm thử pipeline, checkpoint và protocol
 docs/            Hướng dẫn đọc/chạy/sửa code

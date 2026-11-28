@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-23",
+  "status": "PASS",
+  "checks": [
+    "parts assembled with per-part and whole-archive SHA256 checks",
+    "verified local archive reused without redownloading parts",
+    "corrupt part rejected before archive publication",
+    "missing input fetches Release, never fresh training",
+    "B2 input not selected as DeepLab",
+    "existing DeepLab result preferred over Release",
+    "ambiguous DeepLab inputs rejected"
+  ],
+  "scope": "Synthetic HTTP/input fixtures; not a remote Kaggle GPU run",
+  "gpu_training": false,
+  "real_cityscapes_mask_restoration": {
+    "status": "PASS",
+    "count": 3475,
+    "decoded_pixel_hashes_match": true
+  },
+  "existing_launcher_tests": {
+    "passed": 12,
+    "failures": 0,
+    "scope": "DG suite orchestration and fresh Kaggle code input tests"
+  },
+  "prepared_checkpoint": {
+    "copied_entries_verified": 114,
+    "weights_optimizer_logs_configs_preserved": true,
+    "original_completed_epochs": {
+      "baseline": 20,
+      "aug": 20,
+      "consistency": 4
+    },
+    "source_training_changed": false,
+    "dataset_pixels_in_release": false,
+    "part_count": 35
+  },
+  "publication_status": "published_and_publicly_verified",
+  "release_url": "https://github.com/MinhToan1001/adverse-weather-segmentation/releases/tag/deeplab-dg-seed42-resume-e4",
+  "transport": "Retained verified first 1.5 GiB asset; remaining payload uses 64 MiB chunks with retries after an SSL interruption.",
+  "public_verification": {
+    "status": "PASS",
+    "anonymous_manifest_access": true,
+    "anonymous_checkpoint_download_access": true,
+    "manifest_sha256": "484fbb195c6c07accea93abe7734ad9fec3a72ae20b70370b88345f11d363755",
+    "verified_part_count": 35,
+    "asset_count": 36,
+    "all_server_sha256_match": true,
+    "total_part_bytes": 3837148998,
+    "whole_archive_sha256": "6c5b941d062c0968fc13de8c2a15dfad864b1f5a432677bdbd7c5f41512b8098",
+    "scope": "Anonymous manifest download, public API size/digest checks for all assets, and a streamed ZIP prefix; complete artifact verified locally before upload."
+  }
+}
