@@ -8,7 +8,7 @@
 
 Cách làm này gọi là **Domain Generalization (DG)**: học ở điều kiện nguồn, kiểm tra ở điều kiện khác. ACDC không được dùng để train, lấy style hoặc chọn model trong luồng hiện hành.
 
-**Nhánh thử nghiệm K1 + K2:** [notebook04](notebooks/04_k2_weatherseg_b0_train.ipynb) hỗ trợ năm arm đối chứng B0/FiLM/K1/condition head, mỗi phiên một arm, mặc định baseline; có ZIP/resume và ZIP nhẹ. Pilot `k2` seed42 đã đủ20epoch, đạt60,68% Cityscapes val500, chưa đánh giá ACDC hoặc chứng minh cải thiện. [Hướng dẫn](docs/K2_TRAINING.md) · [Kết quả pilot](results/k2-kaggle-seed42/summary.json). Đây là thí nghiệm riêng, không thay thế cohort B2/DeepLab dưới đây.
+**Nhánh thử nghiệm K1 + K2:** đã có bốn đối chứng B0/K1/FiLM/loss điều kiện, cùng20epoch/seed42, đánh giá Cityscapes val500 và ACDC val406. Điểm ACDC lần lượt38,25%/37,92%/37,82%/37,13%; chưa tăng so với B0. [Bảng và bằng chứng](results/cv_comparison_seed42/README.md) · [Notebook xem kết quả bằng CPU](notebooks/10_cv_results_review.ipynb). Đây là thí nghiệm riêng, không thay thế cohort B2/DeepLab hoặc baseline phương pháp bài báo chưa chạy.
 
 **Tối ưu và đánh giá K2:** [notebook05](notebooks/05_k2_balanced_train_eval.ipynb) thử recipe40epoch/640×1280/warmup/crop nguồn và K1 nhẹ hơn; [notebook06](notebooks/06_k2_evaluate_report.ipynb) đánh giá checkpoint đã hoàn thành mà không train lại. Xuất Cityscapes/ACDC validation, PNG/SVG và ảnh dự đoán. Recipe mới chưa có bằng chứng cải thiện hoặc bảo đảm80%; không so chéo với baseline20epoch để quy lợi ích cho K2. [Hướng dẫn](docs/K2_OPTIMIZATION.md).
 

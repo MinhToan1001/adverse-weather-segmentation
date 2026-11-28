@@ -20,7 +20,9 @@ Test record ghi rõ phiên bản và thời điểm kiểm tra. Kết quả test
 
 ## Pilot K1 + K2 trên B0 — nhóm thí nghiệm riêng
 
-Một run `k2`, seed42, đã hoàn thành20epoch trên Kaggle T4: **60,68% Cityscapes val500 mIoU**, best epoch20. Chỉ học Cityscapes; K1 bật clean/night/rain/snow, chưa có fog và chưa đánh giá ACDC. [Số liệu và hash](k2-kaggle-seed42/summary.json). Các arm đối chứng còn lại chưa chạy nên chưa kết luận K1/K2 cải thiện. Không gộp vào cohort sáu lượt B2/DeepLab.
+Đã có bốn run B0, B0+K1, B0+K1+FiLM, B0+K1+FiLM+loss điều kiện, cùng20epoch/seed42. Audit nguồn/khởi tạo khớp; đã đánh giá đủ Cityscapes val500 và ACDC val406. ACDC mIoU lần lượt **38,25% /37,92% /37,82% /37,13%**: chưa có cải thiện tổng so với B0. K1 khi train bật clean/night/rain/snow, không fog; ACDC đánh giá đủ bốn thời tiết thật.
+
+[Bảng so sánh, ablation và giới hạn](cv_comparison_seed42/README.md) · [Notebook trình bày kết quả](../notebooks/10_cv_results_review.ipynb). Bảng có IoU từng lớp/thời tiết và CI theo recording, chỉ một seed huấn luyện. Không gộp vào cohort sáu lượt B2/DeepLab, không nhận đây là tái lập baseline phương pháp bài báo. Bản ghi pilot cũ giữ nguyên tại [summary.json](k2-kaggle-seed42/summary.json).
 
 ## Kết quả lịch sử — ngoài bảng DG
 

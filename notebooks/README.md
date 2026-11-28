@@ -11,6 +11,13 @@
 | [07_k2_aug_legacy_train_eval.ipynb](07_k2_aug_legacy_train_eval.ipynb) | Đối chứng B0+K1, legacy20epoch/seed42; tự audit với B0 rồi đánh giá |
 | [08_k2_film_legacy_train_eval.ipynb](08_k2_film_legacy_train_eval.ipynb) | Đối chứng B0+K1+FiLM, không loss điều kiện; cùng recipe20epoch |
 | [09_weather_drift_pilot.ipynb](09_weather_drift_pilot.ipynb) | Pilot nguồn: phân tích hướng sai lệch feature, sau đó chín đối chứng decoder-side với encoder cố định |
+| [10_cv_results_review.ipynb](10_cv_results_review.ipynb) | CPU: bảng kết quả đã đo, ablation, từng thời tiết/lớp, confusion matrix và phần thí nghiệm còn thiếu; không train |
+
+Notebook10 tham khảo cách báo cáo của notebook NLP do nhóm cung cấp. Mở local và Run All
+để đọc snapshot [kết quả B0 đã đo](../results/cv_comparison_seed42/README.md), hoặc thêm
+`cv_comparison_report.zip` vào Kaggle Input. Sinh lại báo cáo từ cache đánh giá đầy đủ
+bằng `python -m scripts.build_cv_comparison`; không suy diễn điểm của baseline bài báo
+chưa chạy hoặc dùng thời gian train làm FPS.
 
 Notebook09 nằm trên nhánh `codex/weather-drift-pilot`, đã đồng bộ main tại e005ba5.
 Mặc định chỉ diagnosis; không train lại B0/B2/DeepLab, không đọc ACDC. Gắn Cityscapes
