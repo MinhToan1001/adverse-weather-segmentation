@@ -1,6 +1,6 @@
 # B2 style trên nền DG v2
 
-Nhánh `codex/b2-style-dg-v2`, ghép bàn giao Khang `679f03f`. Notebook12 là một lượt
+Nhánh `feat1`, ghép bàn giao Khang `679f03f`. Notebook12 là một lượt
 độc lập20epoch, mặc định `shade_b2`. Chỉ gắn Cityscapes, GPU/Internet, giữ Private.
 Mã nguồn nhúng sẵn; không cần code dataset hoặc checkpoint đã train.
 
