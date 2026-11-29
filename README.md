@@ -8,6 +8,8 @@
 
 Cách làm này gọi là **Domain Generalization (DG)**: học ở điều kiện nguồn, kiểm tra ở điều kiện khác. ACDC không được dùng để train, lấy style hoặc chọn model trong luồng hiện hành.
 
+**Phần style của Toàn:** [notebook12](notebooks/12_b2_style_dg_v2.ipynb) chạy SHADE thích ứng trên B2, sau đó đối chứng ngân hàng tuyệt đối/ghép sai/cùng cảnh trên đúng nền v2. [Cấu hình, giới hạn và checkpoint](docs/B2_STYLE_TRAINING.md).
+
 ## Đang làm: B2 DG v2 — hai notebook, mỗi notebook hai thí nghiệm
 
 DG v2 là tên đợt phát triển pipeline. Các mã V0–V3 đã đổi thành tên mô tả; cả bốn thí nghiệm vẫn là **cùng model B2**, mỗi lượt20epoch, khởi tạo độc lập từ encoder ImageNet và head19lớp mới.

@@ -14,6 +14,11 @@
 
 **Training đã hoàn thành:** dùng notebook04 cho bước đánh giá. Thêm hai suite kết quả hoàn chỉnh `(1)` + Cityscapes + ACDC, không cần code ZIP. [Hướng dẫn import và input](../docs/KAGGLE_EVALUATION.md).
 
+## Các notebook của nhánh K1/K2 và style
+
+| Notebook | Quy trình |
+| --- | --- |
+| [12_b2_style_dg_v2.ipynb](12_b2_style_dg_v2.ipynb) | SHADE thích ứng trên B2 và các control bank,20epoch/lượt; nhúng code, chỉ gắn Cityscapes |
 | [03_k1_weather_preview.ipynb](03_k1_weather_preview.ipynb) | K1 độc lập: CPU preview thời tiết mức1–5; không train |
 | [04_k2_weatherseg_b0_train.ipynb](04_k2_weatherseg_b0_train.ipynb) | Một arm B0/K2 mỗi phiên; mặc định baseline; ZIP đầy đủ + ZIP nhẹ |
 | [05_k2_balanced_train_eval.ipynb](05_k2_balanced_train_eval.ipynb) | Recipe ứng viên40epoch,640×1280; khóa best rồi đánh giá Cityscapes/ACDC và vẽ hình |
