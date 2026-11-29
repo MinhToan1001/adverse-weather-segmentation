@@ -1,9 +1,19 @@
-# Notebook DG tự động cho hai model
+# Notebook: bắt đầu với B2 DG v2
+
+**Hiện chạy notebook05 và06 song song, mỗi notebook hai thí nghiệm B2 ×20epoch.** Dùng chung code ZIP mới `project-code-dg-v2.zip` + Cityscapes train2975; không ACDC hoặc checkpoint cũ. [Cách chạy, input và resume](../docs/DG_V2_GUIDE.md).
 
 | Notebook | Quy trình tự chạy |
 | --- | --- |
 | [01_dg_segformer_b2.ipynb](01_dg_segformer_b2.ipynb) | Profile GPU → baseline20 → aug20 → consistency20 |
 | [02_dg_deeplabv3plus_resnet50.ipynb](02_dg_deeplabv3plus_resnet50.ipynb) | Profile GPU → baseline20 → aug20 → consistency20 |
+| [04_evaluate_dg_cohort.ipynb](04_evaluate_dg_cohort.ipynb) | Đánh giá sáu best checkpoint đã khóa trên Cityscapes val500 + ACDC val406; không train |
+| [05_dg_v2_segformer_b2.ipynb](05_dg_v2_segformer_b2.ipynb) | Tài khoản1: B2 `baseline` → `class_weights`, mỗi lượt20epoch |
+| [06_dg_v2_b2_weather.ipynb](06_dg_v2_b2_weather.ipynb) | Tài khoản2: B2 `weather_aug` → `weather_aug_class_weights`, mỗi lượt20epoch |
+
+**DG v2:** hai notebook dùng cùng split/seed/recipe; mỗi nhóm giữ ZIP riêng và chỉ resume đúng notebook của nhóm đó. Đây là vòng phát triển chưa có kết quả GPU, tách khỏi sáu kết quả v1 đã nghiệm thu.
+
+**Training đã hoàn thành:** dùng notebook04 cho bước đánh giá. Thêm hai suite kết quả hoàn chỉnh `(1)` + Cityscapes + ACDC, không cần code ZIP. [Hướng dẫn import và input](../docs/KAGGLE_EVALUATION.md).
+
 | [03_k1_weather_preview.ipynb](03_k1_weather_preview.ipynb) | K1 độc lập: CPU preview thời tiết mức1–5; không train |
 | [04_k2_weatherseg_b0_train.ipynb](04_k2_weatherseg_b0_train.ipynb) | Một arm B0/K2 mỗi phiên; mặc định baseline; ZIP đầy đủ + ZIP nhẹ |
 | [05_k2_balanced_train_eval.ipynb](05_k2_balanced_train_eval.ipynb) | Recipe ứng viên40epoch,640×1280; khóa best rồi đánh giá Cityscapes/ACDC và vẽ hình |
@@ -38,6 +48,7 @@ Notebook05/06 là luồng K2 riêng, không thay cohort B2/DeepLab. Notebook06 d
 
 **Hai đối chứng còn thiếu cho pilot cũ:** dùng notebook07 (`aug`) và08 (`film`), mỗi notebook một phiên riêng. Gắn Cityscapes, ACDCdataset và output **Version2** của notebook `nguyenminhtoan/k2-frozen-evaluation-cityscapes-acdc`, trong đó có `k2_baseline_comparison_bundle.zip`. Chọn GPU + Internet rồi **Save Version → Save & Run All**. Không đổi ARM,20epoch,seed42,batch2,canvas512×1024 hoặc K1 no-fog/severity1–5; không dùng recipe40epoch để đối chiếu với B0/K2 cũ. Checkpoint best/last và full/share ZIP lưu sau mỗi epoch. ACDC chỉ đọc sau khi train đủ horizon và audit cùng nguồn/khởi tạo B0 thành công. Nếu không đủ9giờ phiên, tiếp tục bằng full ZIP của đúng arm; không cần train lại B0/K2. K3/K4 chưa chạy.
 
+
 DeepLab có đủ aug như B2. Không còn phải đổi ARM hoặc PROFILE_ONLY trong notebook. Chỉ khai báo CODE_INPUT/CITYSCAPES_ROOT khi auto-find không rõ và RESUME_INPUT nếu tiếp tục kết quả trước. Run All sẽ lần lượt chạy ba chiến thuật độc lập của model đó, mỗi chiến thuật20epoch; không dùng weights baseline để học nối proposed.
 
 Mỗi suite chuẩn bị/chuyển nhãn Cityscapes một lần, cùng train2975/val500, không ACDC input. Một ZIP chung lưu profile, source, dữ liệu đã chuẩn bị và checkpoint cả ba arm sau mỗi epoch. Gần hết cửa sổ phiên10giờ thì dừng an toàn; mở phiên mới, gắn ZIP và đặt RESUME_INPUT rồi Run All. Profile/epoch đã chốt được kiểm tra và tái sử dụng.
@@ -47,6 +58,8 @@ Hai model có tổng6lượt. Quota30giờ chung không được đọc tự đ�
 Sinh lại bằng `python -m scripts.build_kaggle_notebooks`, dùng **cùng code ZIP mới** cho hai notebook. [Hướng dẫn](../docs/TRAINING_GUIDE.md) · [Phương pháp](../docs/DG_METHOD.md)
 
 ## Thành viên chạy tiếp DeepLab consistency
+
+**Cập nhật 24/11/2026: đã nhận ZIP DeepLab đủ 20/20/20; không cần chạy lại notebook03.** Hướng dẫn dưới đây được giữ để truy vết lượt resume từ epoch4. [Kết quả hoàn chỉnh](../results/dg_deeplabv3plus_resnet50_seed42/README.md) · [Bước đánh giá ACDC](../results/dg_cohort_seed42/README.md).
 
 Dùng **[03_resume_deeplab_consistency.ipynb](03_resume_deeplab_consistency.ipynb)** cho ZIP DeepLab đã nghiệm thu có baseline20, aug20 và consistency4. Đây là wrapper resume độc lập; hai notebook phía trên phục vụ chạy suite mới hoặc resume thủ công.
 
