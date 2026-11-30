@@ -1,0 +1,307 @@
+{
+  "date": "2026-11-30",
+  "protocol": "cityscapes_groupdev_dg_v2",
+  "model": "segformer_b2",
+  "seed": 42,
+  "status": "ALL_FOUR_TRAINING_RUNS_VERIFIED",
+  "archives": {
+    "baseline_weights": {
+      "file": "dg_v2_segformer_b2_baseline_weights_seed42 (1).zip",
+      "bytes": 2684502091,
+      "sha256": "722c7ecf1c1ecae249b4820f25b71d01b9453abfc5232e76784fc065a6f5b884",
+      "entries": 3038,
+      "crc_verified": true,
+      "all_member_sha256_computed": true,
+      "source_files_verified": 80,
+      "frozen_files_verified": 2985,
+      "status": "suite_complete",
+      "fit_images": 2380,
+      "dev_images": 595,
+      "identical_converted_masks_verified": 2975
+    },
+    "weather_weights": {
+      "file": "dg_v2_segformer_b2_weather_weights_seed42 (1).zip",
+      "bytes": 2684629768,
+      "sha256": "371dbcd3381aad58b8b7a633e6dfd6a0b198c707baa2ac1abaca6e2c2e54acc4",
+      "entries": 3038,
+      "crc_verified": true,
+      "all_member_sha256_computed": true,
+      "source_files_verified": 80,
+      "frozen_files_verified": 2985,
+      "status": "suite_complete",
+      "fit_images": 2380,
+      "dev_images": 595,
+      "identical_converted_masks_verified": 2975
+    }
+  },
+  "runs": {
+    "baseline": {
+      "group": "baseline_weights",
+      "epochs": 20,
+      "loss_provenance": {
+        "name": "ce",
+        "class_weights_sha256": null
+      },
+      "status": "VERIFIED_COMPLETE",
+      "best_epoch": 18,
+      "best_selection_score": 0.705716842684363,
+      "best_dev": {
+        "clean": 0.7405278068916653,
+        "low_light": 0.6066926979796633,
+        "noise": 0.6740771238676689,
+        "haze": 0.7319478135838501
+      },
+      "last_selection_score": 0.7032353718026492,
+      "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+      "best_weights_sha256": "f5e705c968f6cd705245f65fb05684e53fd6c9a239e891443a394889ebf56a35",
+      "last_weights_sha256": "9cbb89d95f27661d8859f126e2b6ba32f6ee979e2fc9bd6dbe7aa52e1e8967ce",
+      "recorded_epoch_hours": 8.1943430651025,
+      "mean_epoch_seconds": 1474.98175171845,
+      "recorded_train_hours": 3.160804530204723,
+      "recorded_dev_hours": 5.033538534897776,
+      "max_peak_allocated_bytes": 5597199872,
+      "nominal_updates": 5960,
+      "optimizer_updates": 5959,
+      "nominal_minus_actual_updates": 1,
+      "amp_skip_explanation": "Consistent with skipped AMP scaler steps in the frozen trainer; no explicit overflow-event log exists."
+    },
+    "class_weights": {
+      "group": "baseline_weights",
+      "epochs": 20,
+      "loss_provenance": {
+        "name": "weighted_ce",
+        "class_weights_sha256": "9346eacc2164a0263ca276cd735b6ebee450df3fe883627b866f3f9aeb6c4d1a"
+      },
+      "status": "VERIFIED_COMPLETE",
+      "best_epoch": 20,
+      "best_selection_score": 0.7023081484007614,
+      "best_dev": {
+        "clean": 0.7370716438137851,
+        "low_light": 0.602802683604877,
+        "noise": 0.669913571857438,
+        "haze": 0.7299177035008982
+      },
+      "last_selection_score": 0.7023081484007614,
+      "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+      "best_weights_sha256": "4790694ddd85d1ba2cb0ab80e539476be2c6be3f2fad790cd8a5c7c4d5b05aa7",
+      "last_weights_sha256": "4790694ddd85d1ba2cb0ab80e539476be2c6be3f2fad790cd8a5c7c4d5b05aa7",
+      "recorded_epoch_hours": 8.259440406161668,
+      "mean_epoch_seconds": 1486.6992731091,
+      "recorded_train_hours": 3.2449470487705554,
+      "recorded_dev_hours": 5.014493357391111,
+      "max_peak_allocated_bytes": 5597200384,
+      "nominal_updates": 5960,
+      "optimizer_updates": 5958,
+      "nominal_minus_actual_updates": 2,
+      "amp_skip_explanation": "Consistent with skipped AMP scaler steps in the frozen trainer; no explicit overflow-event log exists."
+    },
+    "weather_aug": {
+      "group": "weather_weights",
+      "epochs": 20,
+      "loss_provenance": {
+        "name": "ce",
+        "class_weights_sha256": null
+      },
+      "status": "VERIFIED_COMPLETE",
+      "best_epoch": 18,
+      "best_selection_score": 0.709262864494965,
+      "best_dev": {
+        "clean": 0.7398615022318156,
+        "low_light": 0.6279100730099711,
+        "noise": 0.674119243689217,
+        "haze": 0.7339633635751546
+      },
+      "last_selection_score": 0.7087406950173397,
+      "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+      "best_weights_sha256": "828e49be2e2e7b6651da1959de43a1c64ad442379b6d8ddc2696e2d9a0cb246b",
+      "last_weights_sha256": "63e290f1c7d1a61c296dba16118caa93c5e4cad3886e8e4f5a522fab25826265",
+      "recorded_epoch_hours": 8.416480214031392,
+      "mean_epoch_seconds": 1514.9664385256506,
+      "recorded_train_hours": 3.2615822599058344,
+      "recorded_dev_hours": 5.154897954125556,
+      "max_peak_allocated_bytes": 5597199872,
+      "nominal_updates": 5960,
+      "optimizer_updates": 5958,
+      "nominal_minus_actual_updates": 2,
+      "amp_skip_explanation": "Consistent with skipped AMP scaler steps in the frozen trainer; no explicit overflow-event log exists."
+    },
+    "weather_aug_class_weights": {
+      "group": "weather_weights",
+      "epochs": 20,
+      "loss_provenance": {
+        "name": "weighted_ce",
+        "class_weights_sha256": "50f1a2138dbcc2c9e8bf6621eb78d2c3705fd876fb792d162dce2809149146df"
+      },
+      "status": "VERIFIED_COMPLETE",
+      "best_epoch": 20,
+      "best_selection_score": 0.7057729071591641,
+      "best_dev": {
+        "clean": 0.7367998974613191,
+        "low_light": 0.6248240083624884,
+        "noise": 0.6686230234853028,
+        "haze": 0.730790718723236
+      },
+      "last_selection_score": 0.7057729071591641,
+      "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+      "best_weights_sha256": "2420a98d44c28562ca3a1b5332bd556f7e16310aac2408c64e5abeed97978a35",
+      "last_weights_sha256": "2420a98d44c28562ca3a1b5332bd556f7e16310aac2408c64e5abeed97978a35",
+      "recorded_epoch_hours": 8.30125723732,
+      "mean_epoch_seconds": 1494.2263027176,
+      "recorded_train_hours": 3.2402461299744463,
+      "recorded_dev_hours": 5.061011107345555,
+      "max_peak_allocated_bytes": 5597200384,
+      "nominal_updates": 5960,
+      "optimizer_updates": 5958,
+      "nominal_minus_actual_updates": 2,
+      "amp_skip_explanation": "Consistent with skipped AMP scaler steps in the frozen trainer; no explicit overflow-event log exists."
+    }
+  },
+  "limits": [
+    "These are Cityscapes city-disjoint dev scores used for checkpoint selection, not ACDC or official Cityscapes val500 scores.",
+    "No GPU inference was rerun; this audit recomputes arithmetic from logged metrics and checks artifact integrity.",
+    "No per-image dev confusion matrices are stored, so raw prediction-versus-label metrics cannot be independently reconstructed.",
+    "Raw RGB input bytes were not sealed in the original plan and are absent from these archives.",
+    "Single seed, no claim of statistical significance or real-weather transfer.",
+    "Resource times cover recorded epochs, excluding setup, process restarts, checkpoint verification and ZIP export overhead."
+  ],
+  "prior_completed_run_weights_and_scores_preserved": true,
+  "cross_pair_source_equal": true,
+  "cross_pair_split_equal": true,
+  "cross_pair_mask_bytes_equal": true,
+  "cross_pair_initial_weights_equal": true,
+  "cross_pair_paired_batch_schedule_equal": true,
+  "training_state_checks": [
+    {
+      "arm": "baseline",
+      "slot": "last",
+      "epoch": 20,
+      "global_step": 5959,
+      "scheduler_last_epoch": 5959,
+      "amp_scale": 131072.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    },
+    {
+      "arm": "baseline",
+      "slot": "best",
+      "epoch": 18,
+      "global_step": 5363,
+      "scheduler_last_epoch": 5363,
+      "amp_scale": 131072.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    },
+    {
+      "arm": "class_weights",
+      "slot": "last",
+      "epoch": 20,
+      "global_step": 5958,
+      "scheduler_last_epoch": 5958,
+      "amp_scale": 65536.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    },
+    {
+      "arm": "class_weights",
+      "slot": "best",
+      "epoch": 20,
+      "global_step": 5958,
+      "scheduler_last_epoch": 5958,
+      "amp_scale": 65536.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    },
+    {
+      "arm": "weather_aug",
+      "slot": "last",
+      "epoch": 20,
+      "global_step": 5958,
+      "scheduler_last_epoch": 5958,
+      "amp_scale": 65536.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    },
+    {
+      "arm": "weather_aug",
+      "slot": "best",
+      "epoch": 18,
+      "global_step": 5362,
+      "scheduler_last_epoch": 5362,
+      "amp_scale": 65536.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    },
+    {
+      "arm": "weather_aug_class_weights",
+      "slot": "last",
+      "epoch": 20,
+      "global_step": 5958,
+      "scheduler_last_epoch": 5958,
+      "amp_scale": 65536.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    },
+    {
+      "arm": "weather_aug_class_weights",
+      "slot": "best",
+      "epoch": 20,
+      "global_step": 5958,
+      "scheduler_last_epoch": 5958,
+      "amp_scale": 65536.0,
+      "optimizer_state_entries": 377,
+      "rng_complete": true
+    }
+  ],
+  "completed_runs": 4,
+  "total_planned_runs": 4,
+  "acdc_evaluated": false,
+  "weather_minus_baseline_pp": {
+    "clean": -0.06663046598497369,
+    "low_light": 2.121737503030785,
+    "noise": 0.0042119821548114444,
+    "haze": 0.20155499913044883,
+    "selection_score": 0.354602181060204
+  },
+  "strategy_deltas_pp": [
+    {
+      "contrast": "weather_minus_baseline",
+      "treatment": "weather_aug",
+      "control": "baseline",
+      "selection_score_pp": 0.354602181060204,
+      "clean_pp": -0.06663046598497369,
+      "low_light_pp": 2.121737503030785,
+      "noise_pp": 0.0042119821548114444,
+      "haze_pp": 0.20155499913044883
+    },
+    {
+      "contrast": "weights_minus_baseline",
+      "treatment": "class_weights",
+      "control": "baseline",
+      "selection_score_pp": -0.34086942836015766,
+      "clean_pp": -0.34561630778802144,
+      "low_light_pp": -0.38900143747863103,
+      "noise_pp": -0.41635520102308865,
+      "haze_pp": -0.20301100829518415
+    },
+    {
+      "contrast": "weights_with_weather_minus_weather",
+      "treatment": "weather_aug_class_weights",
+      "control": "weather_aug",
+      "selection_score_pp": -0.34899573358009306,
+      "clean_pp": -0.306160477049644,
+      "low_light_pp": -0.30860646474827336,
+      "noise_pp": -0.549622020391427,
+      "haze_pp": -0.31726448519185935
+    },
+    {
+      "contrast": "weather_with_weights_minus_weights",
+      "treatment": "weather_aug_class_weights",
+      "control": "class_weights",
+      "selection_score_pp": 0.3464758758402686,
+      "clean_pp": -0.027174635246596246,
+      "low_light_pp": 2.2021324757611427,
+      "noise_pp": -0.12905483721352695,
+      "haze_pp": 0.08730152223377363
+    }
+  ]
+}

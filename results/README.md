@@ -1,6 +1,6 @@
 # Trạng thái kết quả và bằng chứng
 
-**Hiện phát triển B2 DG v2:** [hai nhóm notebook05/06](../docs/DG_V2_GUIDE.md), chưa có kết quả GPU. [Bằng chứng triển khai](dg_v2_implementation/README.md). Bảng dưới là DG v1 đã hoàn tất.
+**Hiện phát triển B2 DG v2:** [hai nhóm notebook05/06](../docs/DG_V2_GUIDE.md), đã xác minh đủ bốn lượt 20 epoch. [Điểm val nội bộ và đối chứng](dg_v2_seed42/README.md). [Bằng chứng triển khai](dg_v2_implementation/README.md). Bảng dưới là DG v1 đã hoàn tất.
 
 ## DG v1 đã hoàn thành
 

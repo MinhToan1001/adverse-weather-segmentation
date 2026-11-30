@@ -19,7 +19,7 @@ DG v2 là tên đợt phát triển pipeline. Các mã V0–V3 đã đổi thàn
 
 Hai bên nạp **cùng code ZIP mới + Cityscapes**, không nạp ACDC hoặc weights cũ. Dùng chung fit2380/dev595 theo thành phố, seed42 và quy tắc chọn checkpoint. Mỗi notebook có ZIP/checkpoint riêng, tiếp tục được khi hết phiên. `suite_complete` là **hai lượt trong nhóm đó đủ20/20**; cần cả hai ZIP để hoàn thành bốn đối chứng.
 
-**Chưa có kết quả GPU v2.** [Hướng dẫn chạy từng bước](docs/DG_V2_GUIDE.md) · [Bàn giao cho Toàn: dữ liệu/config/augmentation/weights/selection](docs/DG_V2_HANDOFF.md). SHADE/ngân hàng style thuộc phần phát triển tiếp của Toàn, chưa có trong bốn lượt này.
+**Cập nhật 30/11: đã xác minh đủ bốn lượt, mỗi lượt 20 epoch.** [Điểm val nội bộ và kết quả đối chứng](results/dg_v2_seed42/README.md). [Hướng dẫn chạy từng bước](docs/DG_V2_GUIDE.md) · [Bàn giao cho Toàn: dữ liệu/config/augmentation/weights/selection](docs/DG_V2_HANDOFF.md). SHADE/ngân hàng style thuộc phần phát triển tiếp của Toàn, chưa có trong bốn lượt này.
 
 ## Project hiện làm được gì?
 
@@ -60,7 +60,7 @@ Cả B2 và DeepLab đều chạy đủ ba chiến thuật, **khởi tạo độ
 
 ## Thành viên mới bắt đầu từ đâu?
 
-**Đang phát triển DG v2:** [notebook05/06](docs/DG_V2_GUIDE.md) chia hai cặp đối chứng B2 weighting × style nguồn, fit/dev theo thành phố. Input là **code ZIP DG-v2 mới + Cityscapes**, không ACDC. [Cách chạy và phạm vi](docs/DG_V2_GUIDE.md). Chưa có mIoU GPU v2; giữ nguyên kết quả v1 dưới đây.
+**Đang phát triển DG v2:** [notebook05/06](docs/DG_V2_GUIDE.md) chia hai cặp đối chứng B2 weighting × style nguồn, fit/dev theo thành phố. Input là **code ZIP DG-v2 mới + Cityscapes**, không ACDC. [Cách chạy và phạm vi](docs/DG_V2_GUIDE.md). Đã xong 4/4 lượt GPU v2. [Kết quả val nội bộ và bước đánh giá ACDC](results/dg_v2_seed42/README.md). Giữ nguyên kết quả v1 dưới đây.
 
 **Training DG v1 đã hoàn thành; không cần chạy lại notebook train/resume v1.** Giữ hai ZIP suite hoàn chỉnh B2 và DeepLab `(1)` để truy vết. Notebook03 và Release epoch4 ghi lại lượt bàn giao cũ.
 
