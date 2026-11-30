@@ -10,9 +10,9 @@
 | [05_dg_v2_segformer_b2.ipynb](05_dg_v2_segformer_b2.ipynb) | Tài khoản1: B2 `baseline` → `class_weights`, mỗi lượt20epoch |
 | [06_dg_v2_b2_weather.ipynb](06_dg_v2_b2_weather.ipynb) | Tài khoản2: B2 `weather_aug` → `weather_aug_class_weights`, mỗi lượt20epoch |
 
-**DG v2:** hai notebook dùng cùng split/seed/recipe; mỗi nhóm giữ ZIP riêng và chỉ resume đúng notebook của nhóm đó. Đây là vòng phát triển chưa có kết quả GPU, tách khỏi sáu kết quả v1 đã nghiệm thu.
+**DG v2:** hai notebook dùng cùng split, seed và cấu hình huấn luyện. Mỗi nhóm giữ ZIP riêng và tiếp tục bằng đúng notebook của nhóm. [Bốn lượt DG v2 đã hoàn tất 20 epoch](../results/dg_v2_seed42/README.md), hiện có điểm Cityscapes val nội bộ.
 
-**Training đã hoàn thành:** dùng notebook04 cho bước đánh giá. Thêm hai suite kết quả hoàn chỉnh `(1)` + Cityscapes + ACDC, không cần code ZIP. [Hướng dẫn import và input](../docs/KAGGLE_EVALUATION.md).
+**Đánh giá DG v1:** notebook04 dùng hai suite DG v1 hoàn chỉnh `(1)` cùng Cityscapes và ACDC. [Hướng dẫn import và input](../docs/KAGGLE_EVALUATION.md).
 
 ## Các notebook của nhánh K1/K2 và style
 

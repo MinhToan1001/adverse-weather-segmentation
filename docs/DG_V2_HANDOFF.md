@@ -1,6 +1,6 @@
 # Bàn giao DG v2 cho Toàn
 
-Nhánh chia sẻ: **`khang`**. Dùng mã commit Khang gửi để bắt đầu từ đúng snapshot; `git rev-parse HEAD` cho biết phiên bản đang checkout. Ngày28/11/2026: code/CPU QA và chuẩn bị Cityscapes đã có; **chưa có kết quả train GPU DG v2**. Ngân hàng style/SHADE chưa được triển khai trong nhánh này.
+Nhánh chia sẻ: **`khang`**. Dùng `git rev-parse HEAD` để kiểm tra phiên bản đang dùng. Ngày 30/11/2026, cả bốn lượt DG v2 đã hoàn tất 20 epoch và có kết quả trên Cityscapes val nội bộ. Bước tiếp theo là đánh giá bốn checkpoint trên ACDC val và chuẩn bị đối chứng ngân hàng style/SHADE. [Bảng điểm và biên bản xác minh](../results/dg_v2_seed42/README.md).
 
 ## Một model, bốn thí nghiệm rõ tên
 

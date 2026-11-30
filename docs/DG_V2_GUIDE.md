@@ -1,6 +1,6 @@
 # Chạy B2 DG v2 trên hai tài khoản Kaggle
 
-**Một model B2, bốn đối chứng, chia hai notebook độc lập.** Mỗi lượt20epoch, khởi tạo mới từ ImageNet encoder và head19lớp mới; không dùng weights cũ, không học ACDC. Chưa có kết quả GPU v2.
+**Một model B2, bốn đối chứng, chia hai notebook độc lập.** Mỗi lượt huấn luyện 20 epoch với encoder MiT-B2 khởi tạo từ ImageNet và đầu phân đoạn 19 lớp khởi tạo mới. Dữ liệu huấn luyện chỉ gồm Cityscapes. [Kết quả bốn lượt seed 42](../results/dg_v2_seed42/README.md).
 
 | Tài khoản | Notebook import | Hai lượt tự chạy | ZIP nhận về |
 | --- | --- | --- | --- |
