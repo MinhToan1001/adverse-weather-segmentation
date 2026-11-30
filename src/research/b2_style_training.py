@@ -69,7 +69,7 @@ def make_banks(encoder,cfg,device,directory):
         scene=scenes[index];label=scene['labels']
         def stats(image):
             context=torch.autocast('cuda',dtype=torch.float16) if device.type=='cuda' else nullcontext()
-            with context():features=encoder(image[None].to(device),output_hidden_states=True,return_dict=True).hidden_states
+            with context:features=encoder(image[None].to(device),output_hidden_states=True,return_dict=True).hidden_states
             return moments(features[0][0],label.to(device)).cpu()
         records.append(dict(image=scene['image'],group=scene['group'],clean_stats=stats(scene['clean']),
             weather_stats=torch.stack([stats(v) for v in scene['weather']]),

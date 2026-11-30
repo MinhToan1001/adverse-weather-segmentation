@@ -23,6 +23,50 @@ def test_mixture_preserves_linear_std_not_geometric_and_deterministic():
     assert not torch.equal(a,mix_codes(bank,'shade_b2',3,100))
 
 
+def test_real_bank_builder_enters_context_and_roundtrips_all_fit_only_banks(tmp_path,monkeypatch):
+    """Exercise the bank path itself, not the mocked bank in trainer QA."""
+    from types import SimpleNamespace
+    import src.research.b2_style_training as style
+    torch.set_num_threads(2)
+    monkeypatch.setitem(style.DEFAULTS,'bank_images',2)
+    monkeypatch.setitem(style.DEFAULTS,'bank_size',2)
+    rows=[]
+    for i in range(2):
+        image=tmp_path/f'city_{i:06d}_000001_leftImg8bit.png'
+        mask=tmp_path/f'city_{i:06d}_000001_gtFine_labelTrainIds.png'
+        Image.fromarray(np.random.default_rng(i).integers(0,255,(32,64,3),dtype=np.uint8)).save(image)
+        Image.new('L',(64,32),11).save(mask)
+        rows.append(dict(image=str(image),mask=str(mask),domain='cityscapes',split='train'))
+    manifest=tmp_path/'fit.csv';write_manifest(rows,manifest)
+    cfg=dict(data=dict(train_manifest=str(manifest),image_size=[32,64]),model=dict(name='qa_encoder'))
+    class Encoder(torch.nn.Module):
+        def forward(self,x,**kwargs):
+            assert not torch.is_grad_enabled()
+            return SimpleNamespace(hidden_states=(torch.nn.functional.avg_pool2d(x,4),))
+    directory=tmp_path/'banks'
+    actual=style.make_banks(Encoder(),cfg,torch.device('cpu'),directory)
+    restored=style.make_banks(Encoder(),cfg,torch.device('cpu'),directory)
+    assert set(actual)==set(ARMS)
+    assert all(v.shape==(2,6) and torch.isfinite(v).all() and torch.equal(v,restored[k]) for k,v in actual.items())
+    meta=json.loads((directory/'bank_manifest.json').read_text())
+    assert meta['identity']['target_data_access']=='none'
+    assert all(m['group']!=m['partner_image'].rsplit('_',2)[0] for m in meta['members']['shuffled_delta'])
+    # Safetensors tensors may keep a read-only mapping on Windows. Corrupt the
+    # manifest instead of overwriting a file whose tensors are still in use.
+    meta['sha256']='changed'
+    (directory/'bank_manifest.json').write_text(json.dumps(meta))
+    with pytest.raises(ValueError,match='checksum'):style.make_banks(Encoder(),cfg,torch.device('cpu'),directory)
+
+
+def test_bank_rejects_target_before_opening_images(tmp_path):
+    from src.research.b2_style_training import make_banks
+    manifest=tmp_path/'target.csv'
+    write_manifest([dict(image='missing.png',mask='missing-mask.png',domain='night',split='val')],manifest)
+    cfg=dict(data=dict(train_manifest=str(manifest)),model=dict(name='qa_encoder'))
+    with pytest.raises(ValueError,match='fit only'):
+        make_banks(torch.nn.Identity(),cfg,torch.device('cpu'),tmp_path/'banks')
+
+
 def test_actual_style_trainer_resume_matches_continuous_and_logs_losses(tmp_path,monkeypatch):
     import src.training.dg_v2 as trainer
     import src.research.b2_style_training as style
