@@ -101,7 +101,12 @@ def run(city,root,archive,arms,seed=42,session_hours=10,prepare_only=False):
                 export_workspace(root,archive)
         return report(root)
     finally:
-        report(root);export_workspace(root,archive);print('CHECKPOINT ZIP:',archive,flush=True)
+        try:
+            report(root)
+        finally:
+            # Reporting must not prevent exporting a committed checkpoint.
+            export_workspace(root,archive)
+            print('CHECKPOINT ZIP:',archive,flush=True)
 
 
 if __name__=='__main__':
