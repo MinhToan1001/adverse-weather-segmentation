@@ -1,4 +1,5 @@
-"""Self-contained private Kaggle notebook; only Cityscapes needs attaching."""
+"""Self-contained private style notebooks, with optional frozen final evaluation."""
+import argparse
 import ast
 import base64
 import io
@@ -8,7 +9,12 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def build():
+NEW_ARMS = {'paired_delta': 13, 'shuffled_delta': 14, 'absolute_weather': 15}
+
+
+def build(arm='shade_b2', final_evaluation=False):
+    if arm not in ('shade_b2', *NEW_ARMS):
+        raise ValueError('Unknown style arm')
     buffer=io.BytesIO()
     with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
         for folder in ('src','scripts','configs','tests'):
@@ -23,6 +29,9 @@ ARM='shade_b2'  # First run. Separate notebook/session for paired_delta, shuffle
 CITYSCAPES_ROOT=None
 RESUME_INPUT=None  # Path to this SAME arm's full checkpoint ZIP/folder, to continue.
 """
+    settings=settings.replace("ARM='shade_b2'",f'ARM={arm!r}')
+    if final_evaluation:
+        settings += "ACDC_ROOT=None  # Auto-find RGB and GT val trees in the attached ACDC dataset.\n"
     setup=(ROOT/'scripts/kaggle_bootstrap.py').read_text(encoding='utf-8')+f'''
 import base64,hashlib,io,json,os,sys,subprocess,time
 PAYLOAD={payload!r}
@@ -77,6 +86,27 @@ print((WORK/'suite_status.json').read_text())
 display(FileLink(str(ARCHIVE)));display(FileLink(str(WORK.parent/(WORK.name+'_report.zip'))))
 if (WORK/'learning_curves.png').exists():display(Image(filename=str(WORK/'learning_curves.png')))
 """
+    if final_evaluation:
+        execute=execute.replace('remaining=10-', 'remaining=9.75-')
+        check="""# Metadata only: fail early for missing inputs, without decoding target pixels.
+args=['-m','scripts.evaluate_b2_style','--city',CITYSCAPES_ROOT,'--check-inputs']
+if ACDC_ROOT is not None:args += ['--acdc',ACDC_ROOT]
+run(*args)
+"""
+        final="""status=json.loads((WORK/'suite_status.json').read_text())
+if status['status']=='suite_complete':
+    args=['-m','scripts.evaluate_b2_style','--root',WORK,'--arm',ARM,'--city',CITYSCAPES_ROOT]
+    if ACDC_ROOT is not None:args += ['--acdc',ACDC_ROOT]
+    run(*args)
+else:
+    print('FINAL EVALUATION PENDING: preserve the full checkpoint ZIP and resume this same arm to 20 epochs.')
+"""
+        summary += """if (WORK/'evaluation/evaluation_status.json').exists():
+    print((WORK/'evaluation/evaluation_status.json').read_text())
+    print((WORK/'evaluation/summary.csv').read_text())
+    display(FileLink(str(WORK.parent/(WORK.name+'_evaluation.zip'))))
+    display(Image(filename=str(WORK/'evaluation/evaluation_scores.png')))
+"""
     intro=('''# SHADE adapted to SegFormer-B2 · seed42
 
 First paper-inspired control for the paired-style project. Shared DG-v2 fit2380/dev595,
@@ -92,21 +122,42 @@ Full resume checkpoints and a small report ZIP are exported after every committe
 Near the10-hour window it stops safely; resume this same arm from its full ZIP.
 Save Version → Save & Run All starts a background run; a closed browser will not stop it.
 ''')
+    if final_evaluation:
+        intro=intro.replace('# SHADE adapted to SegFormer-B2 · seed42',f'# B2 {arm} · train and final evaluation · seed42')
+        intro=intro.replace('First paper-inspired control for the paired-style project.',
+                            'Independent bank intervention for the paired-style project.')
+        intro=intro.replace('Only attach **Cityscapes** and enable GPU/Internet. Keep Private. ACDC is not read.',
+                            'Attach **Cityscapes + ACDC** and enable GPU/Internet. Keep Private. '
+                            'ACDC pixels are read only after all 20 epochs and source-dev checkpoint selection.')
+        intro += ('\nAfter training: freeze best weights, evaluate **Cityscapes official val500 + ACDC val406** '
+                  '(fog100/night106/rain100/snow100), FP32/native masks/no TTA. '
+                  'Export overall/per-weather/per-class metrics, plots and prediction panels automatically. '
+                  'The source training recipe is unchanged; 15 minutes of the session budget are reserved for final evaluation.\n')
     parts=[('markdown',intro),('code',settings),('code',setup),('code',install),
         ('markdown','## Prepare shared source split'),('code',prepare),
         ('markdown','## Check real-shape CUDA memory/gradient before training'),('code',profile),
         ('markdown','## Train and save best/last checkpoints'),('code',execute),
         ('markdown','## Download checkpoint and report'),('code',summary)]
+    if final_evaluation:
+        parts[4:4]=[('markdown','## Check attached evaluation inputs (paths and counts only)'),('code',check)]
+        parts[-2:-2]=[('markdown','## Freeze best and evaluate official val splits automatically'),('code',final)]
     cells=[]
     for i,(kind,text) in enumerate(parts):
         if kind=='code':ast.parse(text)
         cell=dict(cell_type=kind,id=f'b2-style-{i}',metadata={},source=text.splitlines(keepends=True))
         if kind=='code':cell.update(outputs=[],execution_count=None)
         cells.append(cell)
-    out=ROOT/'notebooks/12_b2_style_dg_v2.ipynb'
+    name=f'{NEW_ARMS[arm]:02d}_b2_{arm}_train_eval.ipynb' if final_evaluation else '12_b2_style_dg_v2.ipynb'
+    out=ROOT/'notebooks'/name
     out.write_text(json.dumps(dict(cells=cells,metadata=dict(kernelspec=dict(display_name='Python 3',language='python',name='python3'),
         language_info=dict(name='python')),nbformat=4,nbformat_minor=5),ensure_ascii=False,indent=1)+'\n',encoding='utf-8',newline='\n')
     print(out)
     return out
 
-if __name__=='__main__':build()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--new-arms',action='store_true')
+    args=parser.parse_args()
+    if args.new_arms:
+        for arm in NEW_ARMS:build(arm,final_evaluation=True)
+    else:build()

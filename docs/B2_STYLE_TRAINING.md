@@ -48,3 +48,44 @@ Phiên mới: import cùng notebook, gắn fullZIP đúng arm, đặt RESUME_INP
 Cityscapes và snapshot code đã khóa. ReportZIP nhỏ không dùng để resume. Các arm
 khác chạy notebook/session riêng từ cùng snapshot, không học nối checkpoint.
 Chỉ hoàn thành khi suite_complete/epochs20; ACDC đánh giá sau khi khóa mô hình.
+
+## Ba notebook độc lập có đánh giá cuối tự động (01/12/2026)
+
+Không sửa hoặc ghi đè phiên SHADE đã hoàn thành. Tạo notebook Kaggle mới cho từng lượt:
+
+| Notebook | ARM cố định |
+| --- | --- |
+| `13_b2_paired_delta_train_eval.ipynb` | `paired_delta` — phương pháp đề xuất |
+| `14_b2_shuffled_delta_train_eval.ipynb` | `shuffled_delta` — đối chứng ghép sai cảnh |
+| `15_b2_absolute_weather_train_eval.ipynb` | `absolute_weather` — đối chứng style K1 tuyệt đối |
+
+Gắn **Cityscapes và ACDC** cho cả ba, bật GPU/Internet, giữ Private, rồi Save & Run All.
+Không cần checkpoint SHADE: mỗi lượt khởi tạo độc lập từ cùng encoder ImageNet/head seed42.
+Có thể chạy song song bằng các phiên GPU riêng nếu Kaggle cấp đủ tài nguyên; nếu không,
+ưu tiên paired_delta rồi hai đối chứng. T4×2 trong một phiên không tự động phân phối ba job;
+trainer hiện dùng một CUDA device cho mỗi lượt, không phải DDP.
+
+Giữ nguyên source fit2380/dev595, CE,20epoch, optimizer, preprocessing, loss SC/RC và ngân hàng
+đã khóa như lượt SHADE. Chỉ đổi ARM. `ACDC_ROOT=None` tự tìm hai cây RGB/GT, kể cả gói nested.
+Trước train chỉ kiểm đường dẫn/số lượng cặp, không giải mã pixel/nhãn target. Nếu thiếu input,
+dừng sớm để tránh train xong mới phát hiện không thể đánh giá.
+
+Sau đủ20epoch: kiểm best/last commit và checksum, khóa best theo source-dev, rồi tự đánh giá
+**Cityscapes official val500 + ACDC official val406** (fog100/night106/rain100/snow100).
+Giữ inference FP32, canvas512×1024 giữ tỷ lệ, nhãn native,19lớp/ignore255, không TTA,
+cùng evaluator với các kết quả cũ. Không dùng ACDC chọn lại epoch hoặc thay cấu hình.
+
+Output thêm `evaluation/summary.csv`, `per_class.csv`, `evaluation_scores.png`, panel mỗi domain,
+ma trận nhầm lẫn từng ảnh, `frozen_best.json`, `evaluation_plan.json`, `evaluation_status.json`.
+`*_report.zip` cập nhật cả số liệu train/eval, không chứa weights hoặc mask dataset.
+`*_evaluation.zip` chứa báo cáo/caches/panels; full checkpoint ZIP được lưu trước bước eval.
+Trạng thái `suite_complete` xác nhận train; chỉ `evaluation_complete` mới xác nhận cả hai tập
+đã chấm đủ. Dev selection score không phải mIoU ACDC.
+
+Dành15phút trong cửa sổ10giờ cho bước đánh giá cuối. Nếu không đủ thời gian để train trọn20epoch,
+lưu checkpoint và bỏ qua đánh giá cuối; resume đúng ARM/snapshot để hoàn tất. Không tự giảm epoch.
+Nếu eval lỗi, checkpoint train vẫn còn và chỉ cần chạy lại cell cuối, không train lại.
+Cache chỉ được dùng lại khi weights/config/manifest/metrics/từng confusion checksum khớp.
+Phiên SHADE cũ đánh giá sau bằng checkpoint đã lưu của chính nó, không cần train lại.
+
+Tái sinh riêng ba notebook: `python -m scripts.build_b2_style_notebook --new-arms`.
