@@ -1,11 +1,13 @@
+> Luồng lịch sử: notebook được tạo cục bộ trong outputs/legacy_notebooks/. Xem [cách tạo lại](LEGACY_NOTEBOOKS.md); bốn notebook hiện hành ở [đây](../notebooks/README.md).
+
 # Chạy B2 DG v2 trên hai tài khoản Kaggle
 
 **Một model B2, bốn đối chứng, chia hai notebook độc lập.** Mỗi lượt huấn luyện 20 epoch với encoder MiT-B2 khởi tạo từ ImageNet và đầu phân đoạn 19 lớp khởi tạo mới. Dữ liệu huấn luyện chỉ gồm Cityscapes. [Kết quả bốn lượt seed 42](../results/dg_v2_seed42/README.md).
 
 | Tài khoản | Notebook import | Hai lượt tự chạy | ZIP nhận về |
 | --- | --- | --- | --- |
-|1 | [05_dg_v2_segformer_b2.ipynb](../notebooks/05_dg_v2_segformer_b2.ipynb) | `baseline` → `class_weights` | `dg_v2_segformer_b2_baseline_weights_seed42.zip` |
-|2 | [06_dg_v2_b2_weather.ipynb](../notebooks/06_dg_v2_b2_weather.ipynb) | `weather_aug` → `weather_aug_class_weights` | `dg_v2_segformer_b2_weather_weights_seed42.zip` |
+|1 | [05_dg_v2_segformer_b2.ipynb](LEGACY_NOTEBOOKS.md) | `baseline` → `class_weights` | `dg_v2_segformer_b2_baseline_weights_seed42.zip` |
+|2 | [06_dg_v2_b2_weather.ipynb](LEGACY_NOTEBOOKS.md) | `weather_aug` → `weather_aug_class_weights` | `dg_v2_segformer_b2_weather_weights_seed42.zip` |
 
 Notebook đã chốt nhóm tương ứng; không sửa ARM/loss/GROUP để chuyển lượt. Cả hai tài khoản dùng cùng **code ZIP mới** và cùng dataset Cityscapes. Hai thư mục working/ZIP tách biệt; không ghi chồng khi ghép kết quả.
 

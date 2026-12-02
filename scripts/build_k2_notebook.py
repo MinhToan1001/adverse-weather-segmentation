@@ -1,4 +1,5 @@
 """Generate the independent K2 Kaggle notebook (one selected arm, not the DG suite)."""
+from scripts.notebook_paths import legacy_notebook as legacy_path
 import ast
 import json
 from pathlib import Path
@@ -177,7 +178,7 @@ print('Keep the full ZIP for resume. No ACDC evaluation or quality claim is made
             ast.parse(text)
             cell.update(outputs=[], execution_count=None)
         cells.append(cell)
-    path = ROOT/'notebooks/04_k2_weatherseg_b0_train.ipynb'
+    path = legacy_path('04_k2_weatherseg_b0_train.ipynb')
     path.write_text(json.dumps(dict(cells=cells, nbformat=4, nbformat_minor=5,
         metadata=dict(kernelspec=dict(display_name='Python3',language='python',name='python3'),
                       language_info=dict(name='python'),accelerator='GPU')), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')

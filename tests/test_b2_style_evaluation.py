@@ -75,6 +75,21 @@ def test_tampered_best_rejected_and_existing_freeze_cannot_change(suite):
         evaluation.freeze_best(root,arm)
 
 
+def test_plain_baseline_v2_uses_same_freeze_without_accepting_v1(suite):
+    root,arm=suite
+    (root/'jobs'/arm).rename(root/'jobs/baseline')
+    cfg_path=root/'jobs/baseline/run/config.json'
+    cfg=json.loads(cfg_path.read_text());cfg.pop('style_method');cfg['arm']='baseline'
+    cfg_path.write_text(json.dumps(cfg))
+    plan=json.loads((root/'suite_plan.json').read_text())
+    plan.update(protocol='cityscapes_groupdev_dg_v2',arms=['baseline'])
+    (root/'suite_plan.json').write_text(json.dumps(plan))
+    assert evaluation.freeze_best(root,'baseline')['best_epoch']==18
+    plan['protocol']='cityscapes_only_dg_v1'
+    (root/'suite_plan.json').write_text(json.dumps(plan))
+    with pytest.raises(ValueError,match='source-only'):evaluation.freeze_best(root,'baseline')
+
+
 def test_native_evaluation_two_full_splits_exports_and_reuses_verified_cache(tmp_path,suite,monkeypatch):
     root,arm=suite;city,acdc=datasets(tmp_path)
     import src.evaluation.runner as runner
@@ -115,10 +130,11 @@ def test_native_evaluation_two_full_splits_exports_and_reuses_verified_cache(tmp
     assert json.loads((root/'evaluation/evaluation_status.json').read_text())['status']=='evaluation_failed'
 
 
-@pytest.mark.parametrize('arm',['paired_delta','shuffled_delta','absolute_weather'])
+@pytest.mark.parametrize('arm',['shade_b2','paired_delta','shuffled_delta','absolute_weather'])
 def test_actual_generated_notebook_gates_final_eval_on_complete_training(arm):
-    from scripts.build_b2_style_notebook import NEW_ARMS, ROOT
-    path=ROOT/'notebooks'/f'{NEW_ARMS[arm]:02d}_b2_{arm}_train_eval.ipynb'
+    from scripts.build_b2_style_notebook import ROOT
+    from scripts.notebook_paths import ACTIVE_NOTEBOOKS
+    path=ROOT/'notebooks'/ACTIVE_NOTEBOOKS[arm]
     cells=json.loads(path.read_text(encoding='utf-8'))['cells']
     sources=[''.join(c['source']) for c in cells if c['cell_type']=='code']
     for source in sources:ast.parse(source)
@@ -133,7 +149,7 @@ def test_actual_generated_notebook_gates_final_eval_on_complete_training(arm):
     for state,expected in [('session_checkpoint_ready',0),('suite_complete',1)]:
         calls=[]
         exec(final,dict(WORK=Work(state),ARM=arm,CITYSCAPES_ROOT='city',ACDC_ROOT='acdc',
-                        json=json,run=lambda *args:calls.append(args)))
+                        json=json,MODE='evaluate',current=lambda *args:calls.append(args)))
         assert len(calls)==expected
         if calls:assert '--acdc' in calls[0] and calls[0][1]=='scripts.evaluate_b2_style'
 
@@ -141,7 +157,7 @@ def test_actual_generated_notebook_gates_final_eval_on_complete_training(arm):
 @pytest.mark.parametrize('outcomes',[(19,20),(19,19),(20,)])
 def test_notebook_continues_committed_epoch_without_changing_recipe_or_looping(outcomes):
     from scripts.build_b2_style_notebook import ROOT
-    nb=json.loads((ROOT/'notebooks/14_b2_shuffled_delta_train_eval.ipynb').read_text(encoding='utf-8'))
+    nb=json.loads((ROOT/'notebooks/03_shuffled_delta_b2.ipynb').read_text(encoding='utf-8'))
     source=next(''.join(c['source']) for c in nb['cells'] if c['cell_type']=='code' and 'deadline=STARTED+11*3600' in ''.join(c['source']))
     current={'epoch':0,'now':0};calls=[];queue=iter(outcomes)
     class Work:
@@ -152,7 +168,7 @@ def test_notebook_continues_committed_epoch_without_changing_recipe_or_looping(o
     def run(*args):
         calls.append(args);current['epoch']=next(queue);current['now']=9.5*3600
     exec(source,dict(json=json,time=SimpleNamespace(monotonic=lambda:current['now']),STARTED=0,
-                     WORK=Work(),CITYSCAPES_ROOT='city',ARCHIVE='archive',ARM='shuffled_delta',run=run))
+                     WORK=Work(),CITYSCAPES_ROOT='city',ARCHIVE='archive',ARM='shuffled_delta',MODE='train_eval',run=run))
     assert len(calls)==len(outcomes)
     assert calls[0][-1]==10
     if len(calls)>1:assert calls[1][-1]==1.5

@@ -1,4 +1,5 @@
 """Generate a CPU Kaggle visual-QA notebook for K1 (no training or target data)."""
+from scripts.notebook_paths import legacy_notebook as legacy_path
 import ast
 import json
 from pathlib import Path
@@ -105,7 +106,7 @@ print('Download previews + metadata for inspection. No model has been trained.')
             ast.parse(text)
             cell.update(outputs=[],execution_count=None)
         cells.append(cell)
-    path=ROOT/'notebooks/03_k1_weather_preview.ipynb'
+    path=legacy_path('03_k1_weather_preview.ipynb')
     path.write_text(json.dumps(dict(cells=cells,nbformat=4,nbformat_minor=5,
         metadata=dict(kernelspec=dict(display_name='Python3',language='python',name='python3'),
                       language_info=dict(name='python'))),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

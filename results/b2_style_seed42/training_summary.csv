@@ -1,0 +1,2 @@
+﻿arm,epochs,best_epoch,clean_dev_miou_pct,selection_score_pct,train_hours,epoch_hours_including_dev
+paired_delta,20,18,73.94514869658563,70.17729427802004,3.8214293941444435,9.038182507321668

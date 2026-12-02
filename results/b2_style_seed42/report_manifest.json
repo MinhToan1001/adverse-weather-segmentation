@@ -1,0 +1,42 @@
+{
+  "runs": [
+    "paired_delta"
+  ],
+  "expected": [
+    "baseline",
+    "shade_b2",
+    "paired_delta",
+    "shuffled_delta",
+    "absolute_weather"
+  ],
+  "comparisons": [
+    {
+      "method": "shade_b2",
+      "control": "baseline",
+      "status": "missing_run"
+    },
+    {
+      "method": "absolute_weather",
+      "control": "shade_b2",
+      "status": "missing_run"
+    },
+    {
+      "method": "paired_delta",
+      "control": "absolute_weather",
+      "status": "missing_run"
+    },
+    {
+      "method": "paired_delta",
+      "control": "shuffled_delta",
+      "status": "missing_run"
+    },
+    {
+      "method": "paired_delta",
+      "control": "shade_b2",
+      "status": "missing_run"
+    }
+  ],
+  "reference": "Reporting organization of user-supplied SA_Giua_ki.ipynb; no NLP data/models/scores reused",
+  "official_test_scores_status": "pending_official_server",
+  "limitations": "Measured results only. Missing runs remain missing. Train/dev curves document optimization; Cityscapes val500 and ACDC val406 are final validation evaluations, not official test scores. Official ACDC test2000 / Cityscapes test1525 labels are withheld: prediction export needs server scoring. No conclusion of improvement is justified without matched controls. Bootstrap intervals concern evaluation recording groups for one trained seed, not variation across training seeds."
+}

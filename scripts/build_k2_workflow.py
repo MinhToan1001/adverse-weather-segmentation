@@ -1,4 +1,5 @@
 """Build opt-in optimized training and evaluation-only notebooks from shared cells."""
+from scripts.notebook_paths import legacy_notebook as legacy_path
 import ast
 import json
 from pathlib import Path
@@ -25,7 +26,7 @@ def _write(name,contents):
         metadata=dict(kernelspec=dict(display_name='Python3',language='python',name='python3'),
                       language_info=dict(name='python'),accelerator='GPU'),
         cells=[_cell(kind,text,index) for index,(kind,text) in enumerate(contents)])
-    path=ROOT/'notebooks'/name
+    path=legacy_path(name)
     path.write_text(json.dumps(notebook,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     return path
 

@@ -1,0 +1,5 @@
+﻿arm,dataset,split,n_images,use
+paired_delta,Cityscapes,fit,2380,training
+paired_delta,Cityscapes,dev,595,checkpoint selection
+paired_delta,Cityscapes,official val,500,final evaluation after freeze
+paired_delta,ACDC,official val,406,final evaluation after freeze

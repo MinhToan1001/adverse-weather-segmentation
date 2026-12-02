@@ -7,7 +7,8 @@ import zipfile
 
 import pytest
 
-NOTEBOOK = Path(__file__).resolve().parents[1]/'notebooks/04_evaluate_dg_cohort.ipynb'
+from scripts.build_legacy_dg_evaluation_notebook import build as build_legacy
+NOTEBOOK = build_legacy()
 
 
 def code(index):

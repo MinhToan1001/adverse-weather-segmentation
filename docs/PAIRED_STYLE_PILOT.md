@@ -1,3 +1,5 @@
+> Luồng lịch sử: notebook được tạo cục bộ trong outputs/legacy_notebooks/. Xem [cách tạo lại](LEGACY_NOTEBOOKS.md); bốn notebook hiện hành ở [đây](../notebooks/README.md).
+
 # Pilot ngân hàng chênh lệch style
 
 Nhánh `codex/paired-style-pilot`, nền main đã đồng bộ tới e005ba5. Đây là bước
@@ -50,7 +52,7 @@ không chứng minh chuyển giao sang thời tiết thật hoặc loại bỏ a
 
 ## Chạy Kaggle và lưu báo cáo
 
-Import [notebook11](../notebooks/11_paired_style_bank_pilot.ipynb), gắn Cityscapes
+Import [notebook11](LEGACY_NOTEBOOKS.md), gắn Cityscapes
 và output Version2 của `nguyenminhtoan/k2-frozen-evaluation-cityscapes-acdc` có
 `k2_baseline_comparison_bundle.zip`. Code được nhúng trong notebook và kiểm SHA256;
 không cần clone main hoặc upload code bổ sung. Notebook mặc định PHASE='train'.

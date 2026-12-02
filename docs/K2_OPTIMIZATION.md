@@ -1,3 +1,5 @@
+> Luồng lịch sử: notebook được tạo cục bộ trong outputs/legacy_notebooks/. Xem [cách tạo lại](LEGACY_NOTEBOOKS.md); bốn notebook hiện hành ở [đây](../notebooks/README.md).
+
 # K2: recipe ứng viên, đánh giá sau train và biểu đồ
 
 Nhánh riêng `feat/k1-weather-augmentation`. K3/K4 chưa bật. Hai notebook mới:
@@ -8,8 +10,8 @@ Nhánh riêng `feat/k1-weather-augmentation`. K3/K4 chưa bật. Hai notebook m�
 
 | Notebook | Công việc |
 | --- | --- |
-| [05_k2_balanced_train_eval.ipynb](../notebooks/05_k2_balanced_train_eval.ipynb) | Một lượt train với recipe mới, khóa checkpoint rồi đánh giá và vẽ hình |
-| [06_k2_evaluate_report.ipynb](../notebooks/06_k2_evaluate_report.ipynb) | Chỉ đánh giá ZIP checkpoint đã train xong; không train lại |
+| [05_k2_balanced_train_eval.ipynb](LEGACY_NOTEBOOKS.md) | Một lượt train với recipe mới, khóa checkpoint rồi đánh giá và vẽ hình |
+| [06_k2_evaluate_report.ipynb](LEGACY_NOTEBOOKS.md) | Chỉ đánh giá ZIP checkpoint đã train xong; không train lại |
 
 ## Vì sao chưa đạt80%?
 

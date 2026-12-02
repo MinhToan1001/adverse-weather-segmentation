@@ -50,7 +50,8 @@ def freeze_best(root, arm):
     """Check commits/hashes and select from source dev before opening target pixels."""
     root = Path(root)
     plan = json.loads((root / 'suite_plan.json').read_text())
-    if (plan.get('protocol') != 'b2_style_groupdev_v1' or arm not in plan['arms']
+    baseline = arm == 'baseline' and plan.get('protocol') == 'cityscapes_groupdev_dg_v2'
+    if (plan.get('protocol') not in ('b2_style_groupdev_v1', 'cityscapes_groupdev_dg_v2') or arm not in plan['arms']
             or plan.get('target_data_access') != 'none'):
         raise ValueError('Need a source-only style suite')
     run = root / 'jobs' / arm / 'run'
@@ -59,7 +60,9 @@ def freeze_best(root, arm):
         raise ValueError('Finish all 20 production epochs before final evaluation')
     best = max(history, key=lambda r: r['selection_score'])
     cfg = json.loads((run / 'config.json').read_text())
-    if (cfg['model']['name'] != 'segformer_b2' or cfg['style_method']['name'] != arm
+    if (cfg['model']['name'] != 'segformer_b2'
+            or (baseline and (cfg.get('arm') != 'baseline' or cfg.get('style_method')))
+            or (not baseline and cfg.get('style_method', {}).get('name') != arm)
             or cfg['train']['epochs'] != 20 or cfg.get('_qa')):
         raise ValueError('Wrong model/method/horizon')
     for name in ('best', 'last'):
@@ -173,7 +176,10 @@ def report(root, arm):
 def run(root, arm, city, acdc=None, device='cuda', input_root='/kaggle/input'):
     from src.experiments.packaging import export_workspace
     from src.evaluation.runner import evaluate
-    from scripts.run_b2_style_suite import report as training_report
+    if arm == 'baseline':
+        from scripts.run_dg_v2_suite import report as training_report
+    else:
+        from scripts.run_b2_style_suite import report as training_report
     root = Path(root).resolve()
     frozen = freeze_best(root, arm)  # MUST precede even metadata preparation for target evaluation.
     out = root / 'evaluation'; inputs = check_inputs(city, acdc, input_root)

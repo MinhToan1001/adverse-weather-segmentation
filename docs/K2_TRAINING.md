@@ -1,12 +1,14 @@
+> Luồng lịch sử: notebook được tạo cục bộ trong outputs/legacy_notebooks/. Xem [cách tạo lại](LEGACY_NOTEBOOKS.md); bốn notebook hiện hành ở [đây](../notebooks/README.md).
+
 # Train K1 + K2 trên Kaggle
 
 Nhánh Git: **`feat/k1-weather-augmentation`**. K1 và K2 nằm chung nhánh; không cần lấy nhánh K2 WIP cũ.
 
-Notebook04 giữ recipe20epoch cho đối chứng cũ. Có thêm [notebook05: recipe ứng viên + evaluate](../notebooks/05_k2_balanced_train_eval.ipynb) và [notebook06: evaluate checkpoint đã có](../notebooks/06_k2_evaluate_report.ipynb). Xem [hướng dẫn tối ưu/đánh giá/biểu đồ](K2_OPTIMIZATION.md); không trộn recipe mới và cũ trong cùng bảng ablation.
+Notebook04 giữ recipe20epoch cho đối chứng cũ. Có thêm [notebook05: recipe ứng viên + evaluate](LEGACY_NOTEBOOKS.md) và [notebook06: evaluate checkpoint đã có](LEGACY_NOTEBOOKS.md). Xem [hướng dẫn tối ưu/đánh giá/biểu đồ](K2_OPTIMIZATION.md); không trộn recipe mới và cũ trong cùng bảng ablation.
 
 ## Bắt đầu
 
-1. Tải/import [04_k2_weatherseg_b0_train.ipynb](../notebooks/04_k2_weatherseg_b0_train.ipynb) vào Kaggle, bật **GPU + Internet**.
+1. Tải/import [04_k2_weatherseg_b0_train.ipynb](LEGACY_NOTEBOOKS.md) vào Kaggle, bật **GPU + Internet**.
 2. Gắn Cityscapes gồm `leftImg8bit/train`, `leftImg8bit/val`, `gtFine/train`, `gtFine/val`. Root có bốn thư mục này được tự tìm; điền `CITYSCAPES_ROOT` nếu có nhiều ứng viên.
 3. Run All. Notebook lấy code cùng nhánh, cài dependencies phụ, chạy smoke CUDA/AMP nhỏ, chuẩn bị nhãn trainIds, kiểm dữ liệu rồi train.
 4. Mặc định **một lượt `ARM='baseline'`, seed42, 20epoch, batch2/accumulation4**, canvas512×1024. Mỗi epoch lưu checkpoint và xuất hai ZIP. Model chọn best bằng **Cityscapes val500 mIoU**. Một notebook chỉ chạy một arm, không tự chạy cả ma trận.

@@ -1,3 +1,5 @@
+> Luồng lịch sử: notebook được tạo cục bộ trong outputs/legacy_notebooks/. Xem [cách tạo lại](LEGACY_NOTEBOOKS.md); bốn notebook hiện hành ở [đây](../notebooks/README.md).
+
 # Pilot học hướng sai lệch feature do thời tiết
 
 ## Mốc đồng bộ và phạm vi riêng

@@ -1,0 +1,6 @@
+﻿arm,status,cityscapes_val_miou_pct,acdc_val_miou_pct,official_test_miou_pct
+baseline,missing,,,
+shade_b2,missing,,,
+paired_delta,evaluated_val,72.86384013184644,51.13490295147191,
+shuffled_delta,missing,,,
+absolute_weather,missing,,,

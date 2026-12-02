@@ -1,10 +1,12 @@
+> Luồng lịch sử: notebook được tạo cục bộ trong outputs/legacy_notebooks/. Xem [cách tạo lại](LEGACY_NOTEBOOKS.md); bốn notebook hiện hành ở [đây](../notebooks/README.md).
+
 # K1 — Bộ tạo ảnh thời tiết có tham số
 
 K1 là nền dữ liệu cho phần K2 FiLM/condition head. Nhánh này hiện có cả [K2 và notebook train](K2_TRAINING.md); notebook03 vẫn chỉ preview K1. Recipe của sáu lượt B2/DeepLab hiện hành được giữ riêng.
 
 ## Chạy thử trên Kaggle
 
-Import [03_k1_weather_preview.ipynb](../notebooks/03_k1_weather_preview.ipynb), bật Internet, chọn CPU là đủ rồi Run All. Notebook clone nhánh `feat/k1-weather-augmentation`; có thể dùng code ZIP upload thay cho clone qua `CODE_INPUT`.
+Import [03_k1_weather_preview.ipynb](LEGACY_NOTEBOOKS.md), bật Internet, chọn CPU là đủ rồi Run All. Notebook clone nhánh `feat/k1-weather-augmentation`; có thể dùng code ZIP upload thay cho clone qua `CODE_INPUT`.
 
 1. Tạo lưới bốn điều kiện × năm mức trên một cảnh QA vẽ bằng code với khoảng cách tổng hợp đã biết. Cảnh này kiểm tra phần mềm, không đại diện cho Cityscapes.
 2. Nếu đã gắn Cityscapes, chọn tối đa ba ảnh **train** bằng seed cố định và tạo preview. Không tự chọn ảnh đẹp, không đọc ACDC.

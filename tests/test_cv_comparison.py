@@ -70,7 +70,8 @@ def test_reader_rejects_tampered_confusion_and_target_training(tmp_path):
 def test_review_notebook_has_no_training_actions():
     import ast
     from pathlib import Path
-    path=Path(__file__).resolve().parents[1]/'notebooks/10_cv_results_review.ipynb'
+    from scripts.build_cv_results_notebook import build
+    path=build()
     n=json.loads(path.read_text(encoding='utf-8'))
     for cell in n['cells']:
         if cell['cell_type']=='code':

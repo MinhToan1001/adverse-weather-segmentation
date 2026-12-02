@@ -214,7 +214,8 @@ def test_reference_rejects_nonbaseline_before_loading_weights(monkeypatch, tmp_p
 
 def test_notebook_has_valid_cells_and_no_target_training():
     import ast
-    path = __import__('pathlib').Path(__file__).resolve().parents[1]/'notebooks/09_weather_drift_pilot.ipynb'
+    from scripts.build_weather_drift_notebook import build
+    path = build()
     notebook = json.loads(path.read_text(encoding='utf-8'))
     for cell in notebook['cells']:
         if cell['cell_type'] == 'code':

@@ -8,26 +8,49 @@
 
 Cách làm này gọi là **Domain Generalization (DG)**: học ở điều kiện nguồn, kiểm tra ở điều kiện khác. ACDC không được dùng để train, lấy style hoặc chọn model trong luồng hiện hành.
 
-**Phần style của Toàn:** [notebook12](notebooks/12_b2_style_dg_v2.ipynb) chạy SHADE thích ứng trên B2, sau đó đối chứng ngân hàng tuyệt đối/ghép sai/cùng cảnh trên đúng nền v2. [Cấu hình, giới hạn và checkpoint](docs/B2_STYLE_TRAINING.md).
+## Hiện hành trên feat1: bốn notebook B2 style
 
-## Đang làm: B2 DG v2 — hai notebook, mỗi notebook hai thí nghiệm
+| Notebook | Chiến thuật |
+| --- | --- |
+| [01_shade_b2](notebooks/01_shade_b2.ipynb) | SHADE thích ứng B2 — bank nguồn sạch |
+| [02_paired_delta_b2](notebooks/02_paired_delta_b2.ipynb) | Đề xuất: delta thời tiết cùng cảnh |
+| [03_shuffled_delta_b2](notebooks/03_shuffled_delta_b2.ipynb) | Đối chứng: delta ghép sai cảnh |
+| [04_absolute_weather_b2](notebooks/04_absolute_weather_b2.ipynb) | Đối chứng: style K1 tuyệt đối |
+
+Cả bốn giữ cùng recipe v2; chỉ thay bank. Mỗi notebook có train/resume,
+đánh giá checkpoint đã có và chế độ báo cáo CPU theo bố cục notebook NLP:
+thống kê dữ liệu → train curves → baseline/đề xuất → từng lớp/thời tiết → confusion
+→ delta/CI → ví dụ lỗi → kết luận và ZIP. Kết quả train/dev và final eval đều được giữ.
+SHADE/paired mặc định evaluate để tránh train lại; shuffled/absolute mặc định train_eval.
+
+**Test chính thức ẩn nhãn:** xuất dự đoán ACDC test2000 (và tùy chọn Cityscapes
+ test1525) để máy chủ benchmark chấm. Val500/val406 vẫn ghi đúng là val;
+không dùng điểm dev thay cho test. Baseline CE v2 được đánh giá từ checkpoint cũ,
+không cần notebook thứ năm. [Cách chạy](notebooks/README.md) · [Giao thức/đối chứng](docs/B2_STYLE_TRAINING.md).
+
+[Bảng bằng chứng B2 style seed42](results/b2_style_seed42/README.md): paired_delta đã xác minh; đối chứng/test còn thiếu được ghi rõ.
+
+Các notebook lịch sử được bỏ khỏi Git hiện hành; code/kết quả vẫn giữ,
+có thể [tạo lại cục bộ](docs/LEGACY_NOTEBOOKS.md). Các mục dưới ghi lại các vòng trước.
+
+## Lịch sử: B2 DG v2 — bốn đối chứng đã hoàn tất
 
 DG v2 là tên đợt phát triển pipeline. Các mã V0–V3 đã đổi thành tên mô tả; cả bốn thí nghiệm vẫn là **cùng model B2**, mỗi lượt20epoch, khởi tạo độc lập từ encoder ImageNet và head19lớp mới.
 
 | Người/tài khoản chạy | Notebook import Kaggle | Hai thí nghiệm tự chạy |
 | --- | --- | --- |
-| Tài khoản1 | [05_dg_v2_segformer_b2.ipynb](notebooks/05_dg_v2_segformer_b2.ipynb) | `baseline` → `class_weights` |
-| Tài khoản2 | [06_dg_v2_b2_weather.ipynb](notebooks/06_dg_v2_b2_weather.ipynb) | `weather_aug` → `weather_aug_class_weights` |
+| Tài khoản1 | [05_dg_v2_segformer_b2.ipynb](docs/LEGACY_NOTEBOOKS.md) | `baseline` → `class_weights` |
+| Tài khoản2 | [06_dg_v2_b2_weather.ipynb](docs/LEGACY_NOTEBOOKS.md) | `weather_aug` → `weather_aug_class_weights` |
 
 Hai bên nạp **cùng code ZIP mới + Cityscapes**, không nạp ACDC hoặc weights cũ. Dùng chung fit2380/dev595 theo thành phố, seed42 và quy tắc chọn checkpoint. Mỗi notebook có ZIP/checkpoint riêng, tiếp tục được khi hết phiên. `suite_complete` là **hai lượt trong nhóm đó đủ20/20**; cần cả hai ZIP để hoàn thành bốn đối chứng.
 
 **Cập nhật 30/11: đã xác minh đủ bốn lượt, mỗi lượt 20 epoch.** [Điểm val nội bộ và kết quả đối chứng](results/dg_v2_seed42/README.md). [Hướng dẫn chạy từng bước](docs/DG_V2_GUIDE.md) · [Bàn giao cho Toàn: dữ liệu/config/augmentation/weights/selection](docs/DG_V2_HANDOFF.md). SHADE/ngân hàng style thuộc phần phát triển tiếp của Toàn, chưa có trong bốn lượt này.
 
-**Nhánh thử nghiệm K1 + K2:** đã có bốn đối chứng B0/K1/FiLM/loss điều kiện, cùng20epoch/seed42, đánh giá Cityscapes val500 và ACDC val406. Điểm ACDC lần lượt38,25%/37,92%/37,82%/37,13%; chưa tăng so với B0. [Bảng và bằng chứng](results/cv_comparison_seed42/README.md) · [Notebook xem kết quả bằng CPU](notebooks/10_cv_results_review.ipynb). Đây là thí nghiệm riêng, không thay thế cohort B2/DeepLab hoặc baseline phương pháp bài báo chưa chạy.
+**Nhánh thử nghiệm K1 + K2:** đã có bốn đối chứng B0/K1/FiLM/loss điều kiện, cùng20epoch/seed42, đánh giá Cityscapes val500 và ACDC val406. Điểm ACDC lần lượt38,25%/37,92%/37,82%/37,13%; chưa tăng so với B0. [Bảng và bằng chứng](results/cv_comparison_seed42/README.md) · [Notebook xem kết quả bằng CPU](docs/LEGACY_NOTEBOOKS.md). Đây là thí nghiệm riêng, không thay thế cohort B2/DeepLab hoặc baseline phương pháp bài báo chưa chạy.
 
-**Tối ưu và đánh giá K2:** [notebook05](notebooks/05_k2_balanced_train_eval.ipynb) thử recipe40epoch/640×1280/warmup/crop nguồn và K1 nhẹ hơn; [notebook06](notebooks/06_k2_evaluate_report.ipynb) đánh giá checkpoint đã hoàn thành mà không train lại. Xuất Cityscapes/ACDC validation, PNG/SVG và ảnh dự đoán. Recipe mới chưa có bằng chứng cải thiện hoặc bảo đảm80%; không so chéo với baseline20epoch để quy lợi ích cho K2. [Hướng dẫn](docs/K2_OPTIMIZATION.md).
+**Tối ưu và đánh giá K2:** [notebook05](docs/LEGACY_NOTEBOOKS.md) thử recipe40epoch/640×1280/warmup/crop nguồn và K1 nhẹ hơn; [notebook06](docs/LEGACY_NOTEBOOKS.md) đánh giá checkpoint đã hoàn thành mà không train lại. Xuất Cityscapes/ACDC validation, PNG/SVG và ảnh dự đoán. Recipe mới chưa có bằng chứng cải thiện hoặc bảo đảm80%; không so chéo với baseline20epoch để quy lợi ích cho K2. [Hướng dẫn](docs/K2_OPTIMIZATION.md).
 
-**Đối chứng cho K2 pilot20epoch:** [notebook07: B0+K1](notebooks/07_k2_aug_legacy_train_eval.ipynb) và [notebook08: B0+K1+FiLM](notebooks/08_k2_film_legacy_train_eval.ipynb) cố định legacy_v1/seed42, tắt loss điều kiện; audit với B0 đã hoàn tất rồi tự đánh giá Cityscapes/ACDC và xuất hình. [Input và cách chạy](notebooks/README.md).
+**Đối chứng cho K2 pilot20epoch:** [notebook07: B0+K1](docs/LEGACY_NOTEBOOKS.md) và [notebook08: B0+K1+FiLM](docs/LEGACY_NOTEBOOKS.md) cố định legacy_v1/seed42, tắt loss điều kiện; audit với B0 đã hoàn tất rồi tự đánh giá Cityscapes/ACDC và xuất hình. [Input và cách chạy](notebooks/README.md).
 
 
 ## Project hiện làm được gì?
@@ -73,7 +96,7 @@ Cả B2 và DeepLab đều chạy đủ ba chiến thuật, **khởi tạo độ
 
 **Training DG v1 đã hoàn thành; không cần chạy lại notebook train/resume v1.** Giữ hai ZIP suite hoàn chỉnh B2 và DeepLab `(1)` để truy vết. Notebook03 và Release epoch4 ghi lại lượt bàn giao cũ.
 
-**Đánh giá trên Kaggle:** import [notebook04](notebooks/04_evaluate_dg_cohort.ipynb), thêm hai suite hoàn chỉnh + Cityscapes + ACDC. Không cần code ZIP; Run All tự kiểm sáu checkpoint rồi đánh giá cả hai tập. [Hướng dẫn từng bước](docs/KAGGLE_EVALUATION.md).
+**Đánh giá trên Kaggle:** import [notebook04](docs/LEGACY_NOTEBOOKS.md), thêm hai suite hoàn chỉnh + Cityscapes + ACDC. Không cần code ZIP; Run All tự kiểm sáu checkpoint rồi đánh giá cả hai tập. [Hướng dẫn từng bước](docs/KAGGLE_EVALUATION.md).
 
 1. Đọc trang này để nắm bài toán, phạm vi dữ liệu và trạng thái thật.
 2. Đọc [luồng code](docs/READING_GUIDE.md), rồi [quy ước dữ liệu](docs/DATA_CONTRACT.md).
@@ -114,8 +137,8 @@ python -m venv .venv
 
 Lệnh cuối tạo `outputs/kaggle/project-code-dg-v2.zip` và cập nhật hai notebook:
 
-- [05_dg_v2_segformer_b2.ipynb](notebooks/05_dg_v2_segformer_b2.ipynb): baseline và class weights.
-- [06_dg_v2_b2_weather.ipynb](notebooks/06_dg_v2_b2_weather.ipynb): augmentation mới và augmentation + class weights.
+- [05_dg_v2_segformer_b2.ipynb](docs/LEGACY_NOTEBOOKS.md): baseline và class weights.
+- [06_dg_v2_b2_weather.ipynb](docs/LEGACY_NOTEBOOKS.md): augmentation mới và augmentation + class weights.
 
 Trên Kaggle, thêm **code ZIP mới + Cityscapes train**, chọn GPU; mỗi tài khoản dùng một notebook trong bảng đầu trang. Mỗi notebook tự chạy hai lượt20epoch. `None` ở đường dẫn dataset nghĩa là tự tìm; `RESUME_INPUT=None` nghĩa là lượt mới. [Cách đặt đường dẫn, giữ ZIP và resume](docs/DG_V2_GUIDE.md).
 
