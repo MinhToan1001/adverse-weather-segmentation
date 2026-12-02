@@ -87,7 +87,24 @@ display(FileLink(str(ARCHIVE)));display(FileLink(str(WORK.parent/(WORK.name+'_re
 if (WORK/'learning_curves.png').exists():display(Image(filename=str(WORK/'learning_curves.png')))
 """
     if final_evaluation:
-        execute=execute.replace('remaining=10-', 'remaining=9.75-')
+        execute="""# Keep the 20-epoch recipe; allow a second safe runner invocation in this session.
+# Kaggle CPU/GPU sessions allow 12h; reserve 1h for final evaluation and export.
+deadline=STARTED+11*3600
+for attempt in range(21):
+    before=json.loads((WORK/'suite_status.json').read_text())
+    if before['status']=='suite_complete':break
+    remaining=(deadline-time.monotonic())/3600
+    if remaining<=0:
+        print('SESSION_CHECKPOINT_READY: preserve full ZIP and resume the same arm')
+        break
+    run('-m','scripts.run_b2_style_suite','--city',CITYSCAPES_ROOT,'--root',WORK,
+        '--archive',ARCHIVE,'--arms',ARM,'--session-hours',min(10,remaining))
+    after=json.loads((WORK/'suite_status.json').read_text())
+    if after['status']=='suite_complete':break
+    if after['jobs'][0]['epochs']<=before['jobs'][0]['epochs']:
+        print('SESSION_CHECKPOINT_READY: insufficient safe time for another epoch; preserve full ZIP')
+        break
+"""
         check="""# Metadata only: fail early for missing inputs, without decoding target pixels.
 args=['-m','scripts.evaluate_b2_style','--city',CITYSCAPES_ROOT,'--check-inputs']
 if ACDC_ROOT is not None:args += ['--acdc',ACDC_ROOT]
@@ -129,10 +146,14 @@ Save Version → Save & Run All starts a background run; a closed browser will n
         intro=intro.replace('Only attach **Cityscapes** and enable GPU/Internet. Keep Private. ACDC is not read.',
                             'Attach **Cityscapes + ACDC** and enable GPU/Internet. Keep Private. '
                             'ACDC pixels are read only after all 20 epochs and source-dev checkpoint selection.')
+        intro=intro.replace('Near the10-hour window it stops safely; resume this same arm from its full ZIP.',
+                            'A safe runner stop automatically continues from the committed epoch while time remains; '
+                            'the training deadline is 11h from setup, leaving 1h for final evaluation/export in the 12h Kaggle session. '
+                            'If insufficient time remains, preserve the full ZIP and resume the same arm.')
         intro += ('\nAfter training: freeze best weights, evaluate **Cityscapes official val500 + ACDC val406** '
                   '(fog100/night106/rain100/snow100), FP32/native masks/no TTA. '
                   'Export overall/per-weather/per-class metrics, plots and prediction panels automatically. '
-                  'The source training recipe is unchanged; 15 minutes of the session budget are reserved for final evaluation.\n')
+                  'The source training recipe is unchanged; 1 hour of the session budget is reserved for final evaluation/export.\n')
     parts=[('markdown',intro),('code',settings),('code',setup),('code',install),
         ('markdown','## Prepare shared source split'),('code',prepare),
         ('markdown','## Check real-shape CUDA memory/gradient before training'),('code',profile),

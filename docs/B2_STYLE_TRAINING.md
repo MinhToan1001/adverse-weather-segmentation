@@ -82,7 +82,10 @@ ma trận nhầm lẫn từng ảnh, `frozen_best.json`, `evaluation_plan.json`,
 Trạng thái `suite_complete` xác nhận train; chỉ `evaluation_complete` mới xác nhận cả hai tập
 đã chấm đủ. Dev selection score không phải mIoU ACDC.
 
-Dành15phút trong cửa sổ10giờ cho bước đánh giá cuối. Nếu không đủ thời gian để train trọn20epoch,
+Notebook mới dành tối đa11giờ kể từ setup cho train và chừa1giờ để đánh giá/xuất trong cửa sổ
+12giờ GPU của [Kaggle](https://www.kaggle.com/docs/notebooks). Runner vẫn có giới hạn an toàn10giờ
+mỗi invocation; notebook tự gọi tiếp từ epoch đã commit nếu invocation đầu dừng sớm và còn thời gian.
+Dừng khi không có tiến triển, không lặp vô hạn. Nếu vẫn không đủ thời gian để train trọn20epoch,
 lưu checkpoint và bỏ qua đánh giá cuối; resume đúng ARM/snapshot để hoàn tất. Không tự giảm epoch.
 Nếu eval lỗi, checkpoint train vẫn còn và chỉ cần chạy lại cell cuối, không train lại.
 Cache chỉ được dùng lại khi weights/config/manifest/metrics/từng confusion checksum khớp.

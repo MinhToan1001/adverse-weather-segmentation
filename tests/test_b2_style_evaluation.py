@@ -136,3 +136,24 @@ def test_actual_generated_notebook_gates_final_eval_on_complete_training(arm):
                         json=json,run=lambda *args:calls.append(args)))
         assert len(calls)==expected
         if calls:assert '--acdc' in calls[0] and calls[0][1]=='scripts.evaluate_b2_style'
+
+
+@pytest.mark.parametrize('outcomes',[(19,20),(19,19),(20,)])
+def test_notebook_continues_committed_epoch_without_changing_recipe_or_looping(outcomes):
+    from scripts.build_b2_style_notebook import ROOT
+    nb=json.loads((ROOT/'notebooks/14_b2_shuffled_delta_train_eval.ipynb').read_text(encoding='utf-8'))
+    source=next(''.join(c['source']) for c in nb['cells'] if c['cell_type']=='code' and 'deadline=STARTED+11*3600' in ''.join(c['source']))
+    current={'epoch':0,'now':0};calls=[];queue=iter(outcomes)
+    class Work:
+        def __truediv__(self,name):return self
+        def read_text(self):
+            return json.dumps(dict(status='suite_complete' if current['epoch']==20 else 'session_checkpoint_ready',
+                                   jobs=[dict(epochs=current['epoch'])]))
+    def run(*args):
+        calls.append(args);current['epoch']=next(queue);current['now']=9.5*3600
+    exec(source,dict(json=json,time=SimpleNamespace(monotonic=lambda:current['now']),STARTED=0,
+                     WORK=Work(),CITYSCAPES_ROOT='city',ARCHIVE='archive',ARM='shuffled_delta',run=run))
+    assert len(calls)==len(outcomes)
+    assert calls[0][-1]==10
+    if len(calls)>1:assert calls[1][-1]==1.5
+    assert all('--arms' in args and 'shuffled_delta' in args and '--epochs' not in args for args in calls)
