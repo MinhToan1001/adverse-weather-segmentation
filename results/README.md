@@ -1,6 +1,6 @@
 # Trạng thái kết quả và bằng chứng
 
-**Hiện phát triển B2 DG v2:** [hai nhóm notebook05/06](../docs/DG_V2_GUIDE.md), đã xác minh đủ bốn lượt 20 epoch. [Điểm val nội bộ và đối chứng](dg_v2_seed42/README.md). [Bằng chứng triển khai](dg_v2_implementation/README.md). Bảng dưới là DG v1 đã hoàn tất.
+**B2 DG v2:** đã xác minh bốn lượt huấn luyện và đánh giá cả bốn checkpoint trên ACDC val406. Baseline đạt **50,86% mIoU**, cao nhất trong bốn lượt. [Bảng điểm ACDC và kiểm chứng](dg_v2_acdc_seed42/README.md) · [Điểm Cityscapes dùng chọn checkpoint](dg_v2_seed42/README.md) · [Bằng chứng triển khai DG v2](dg_v2_implementation/README.md).
 
 ## DG v1 đã hoàn thành
 

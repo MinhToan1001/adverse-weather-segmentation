@@ -6,7 +6,7 @@ Ngày 30/11/2026, cả hai ZIP kết quả đã qua kiểm tra và có trạng t
 
 ## Kết quả dùng để chọn checkpoint
 
-Tất cả dùng **595 ảnh Cityscapes val nội bộ**. Ảnh làm tối, thêm nhiễu và sương mờ là các phiên bản tổng hợp của cùng tập ảnh. Điểm chọn bằng 50% mIoU ảnh sạch cộng 50% trung bình mIoU của ba biến thể. Vòng DG v2 chưa có phép đo trên ACDC.
+Tất cả dùng **595 ảnh Cityscapes val nội bộ**. Ảnh làm tối, thêm nhiễu và sương mờ là các phiên bản tổng hợp của cùng tập ảnh. Điểm chọn bằng 50% mIoU ảnh sạch cộng 50% trung bình mIoU của ba biến thể. Bốn checkpoint đã chọn được chấm trên ACDC ngày 03/12/2026. [Kết quả ACDC DG v2](../dg_v2_acdc_seed42/README.md).
 
 | Lượt B2 | Epoch tốt nhất | Sạch | Làm tối | Nhiễu | Sương mờ | Điểm chọn |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -17,7 +17,7 @@ Tất cả dùng **595 ảnh Cityscapes val nội bộ**. Ảnh làm tối, thê
 
 - **Thêm tăng cường thời tiết** nâng điểm chọn 0,355 điểm phần trăm so với baseline. Tác động lớn nhất là ảnh làm tối, tăng **2,122 điểm**. Trên nền có trọng số lớp, mức tăng ở ảnh làm tối là **2,202 điểm**.
 - **Thêm trọng số lớp** làm điểm chọn giảm **0,341 điểm** so với baseline và **0,349 điểm** so với tăng cường thời tiết. Trên ảnh làm tối của thiết lập tăng cường thời tiết, đèn giao thông tăng 3,92 điểm IoU trong khi xe đạp giảm 3,52 điểm. Mức thay đổi theo lớp khác nhau.
-- Đây là các so sánh trên một seed ở epoch được chọn của từng lượt. Để kết luận về khả năng tổng quát sang thời tiết thật, cần đánh giá bốn checkpoint trên cùng ACDC val406.
+- Đây là các so sánh trên một seed ở epoch được chọn của từng lượt. Mức tăng trên ảnh tối mô phỏng không lặp lại trên ACDC ban đêm. [Đối chiếu trên thời tiết thật](../dg_v2_acdc_seed42/README.md).
 
 ![Điểm chọn và mIoU ảnh làm tối của bốn lượt](comparison.png)
 
@@ -38,4 +38,4 @@ Tất cả dùng **595 ảnh Cityscapes val nội bộ**. Ảnh làm tối, thê
 | Tăng cường thời tiết | 3,26 giờ | 5,15 giờ | 8,42 giờ |
 | Thời tiết + trọng số lớp | 3,24 giờ | 5,06 giờ | 8,30 giờ |
 
-Tổng thời gian epoch không gồm chuẩn bị môi trường, đọc lại checkpoint và đóng ZIP. Giữ bốn checkpoint theo epoch trong bảng để chạy bước đánh giá ACDC trên cùng cấu hình.
+Tổng thời gian epoch không gồm chuẩn bị môi trường, đọc lại checkpoint và đóng ZIP. [Bốn checkpoint đã được đánh giá trên cùng ACDC validation](../dg_v2_acdc_seed42/README.md).

@@ -1,0 +1,96 @@
+{
+  "verified_on": "2026-12-03",
+  "archive": {
+    "file": "dg_v2_acdc_evaluation_seed42.zip",
+    "bytes": 4786938,
+    "entries": 1659,
+    "sha256": "f7a979c226becd69620ea288553b51a675d4036a6880a0e4ba688f85d34e8acd",
+    "crc_verified": true
+  },
+  "protocol": "cityscapes_groupdev_dg_v2",
+  "seed": 42,
+  "scope": "official-acdc-val",
+  "counts": {
+    "fog": 100,
+    "night": 106,
+    "rain": 100,
+    "snow": 100
+  },
+  "evaluation": {
+    "device": "cuda",
+    "dtype": "float32",
+    "image_size": [
+      512,
+      1024
+    ],
+    "output_resolution": "native",
+    "tta": false,
+    "ignore_index": 255
+  },
+  "manifest_sha256": "ffb212442d1d6d0eb8896001a926db58b1d135da7bbdad63343b27a93ed80966",
+  "local_acdc_pairs_verified": 406,
+  "confusion_matrices_verified": 1624,
+  "local_ground_truth_pixel_histograms_matched": true,
+  "per_class_rows_verified": 380,
+  "excluded_classes": {
+    "baseline": {
+      "all": [],
+      "fog": [],
+      "night": [],
+      "rain": [],
+      "snow": []
+    },
+    "class_weights": {
+      "all": [],
+      "fog": [],
+      "night": [],
+      "rain": [],
+      "snow": []
+    },
+    "weather_aug": {
+      "all": [],
+      "fog": [],
+      "night": [],
+      "rain": [],
+      "snow": []
+    },
+    "weather_aug_class_weights": {
+      "all": [],
+      "fog": [],
+      "night": [],
+      "rain": [],
+      "snow": []
+    }
+  },
+  "run_hashes": {
+    "baseline": {
+      "checkpoint_epoch": 18,
+      "weights_sha256": "f5e705c968f6cd705245f65fb05684e53fd6c9a239e891443a394889ebf56a35",
+      "config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+      "metrics_sha256": "3c1d3799321a1326f8de5ab1aaaf148d35196fba1ed47ca93c6d6099591aed8e",
+      "framework": "2.11.0+cu130"
+    },
+    "class_weights": {
+      "checkpoint_epoch": 20,
+      "weights_sha256": "4790694ddd85d1ba2cb0ab80e539476be2c6be3f2fad790cd8a5c7c4d5b05aa7",
+      "config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+      "metrics_sha256": "c99fe2567bd3817ec4ee019261614a02200694c7bf6d0ef934af84ba2b165ae8",
+      "framework": "2.11.0+cu130"
+    },
+    "weather_aug": {
+      "checkpoint_epoch": 18,
+      "weights_sha256": "828e49be2e2e7b6651da1959de43a1c64ad442379b6d8ddc2696e2d9a0cb246b",
+      "config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+      "metrics_sha256": "37c031af34bada87a5b949bd0f18eb1fbc0239003502e5e6b71055e23f9476b5",
+      "framework": "2.11.0+cu130"
+    },
+    "weather_aug_class_weights": {
+      "checkpoint_epoch": 20,
+      "weights_sha256": "2420a98d44c28562ca3a1b5332bd556f7e16310aac2408c64e5abeed97978a35",
+      "config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+      "metrics_sha256": "bb982f92b11f1728b079bf068dd44fedf2e0f6e64d22e8ee15b88dcffbc4b244",
+      "framework": "2.11.0+cu130"
+    }
+  },
+  "verification_scope": "Recomputed pooled mIoU, weather mIoU, class IoU and strategy differences from saved confusion matrices. Inference and calibration were not rerun."
+}

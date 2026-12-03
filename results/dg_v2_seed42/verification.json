@@ -4,6 +4,7 @@
   "model": "segformer_b2",
   "seed": 42,
   "status": "ALL_FOUR_TRAINING_RUNS_VERIFIED",
+  "best_config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
   "archives": {
     "baseline_weights": {
       "file": "dg_v2_segformer_b2_baseline_weights_seed42 (1).zip",

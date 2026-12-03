@@ -9,8 +9,11 @@
 | [04_evaluate_dg_cohort.ipynb](04_evaluate_dg_cohort.ipynb) | Đánh giá sáu best checkpoint đã khóa trên Cityscapes val500 + ACDC val406; không train |
 | [05_dg_v2_segformer_b2.ipynb](05_dg_v2_segformer_b2.ipynb) | Tài khoản1: B2 `baseline` → `class_weights`, mỗi lượt20epoch |
 | [06_dg_v2_b2_weather.ipynb](06_dg_v2_b2_weather.ipynb) | Tài khoản2: B2 `weather_aug` → `weather_aug_class_weights`, mỗi lượt20epoch |
+| [07_evaluate_dg_v2_acdc.ipynb](07_evaluate_dg_v2_acdc.ipynb) | Đánh giá bốn checkpoint tốt nhất của DG v2 trên 406 ảnh ACDC validation. Gắn hai output huấn luyện đã hoàn tất và ACDC. |
 
 **DG v2:** hai notebook dùng cùng split, seed và cấu hình huấn luyện. Mỗi nhóm giữ ZIP riêng và tiếp tục bằng đúng notebook của nhóm. [Bốn lượt DG v2 đã hoàn tất 20 epoch](../results/dg_v2_seed42/README.md), hiện có điểm Cityscapes val nội bộ.
+
+**Đánh giá DG v2 trên Kaggle:** import notebook 07, gắn hai output huấn luyện đã hoàn tất từ notebook 05/06 và ACDC. Chọn GPU rồi chạy đến `INPUT CHECK PASS`. Notebook hiển thị bảng điểm, biểu đồ và dự đoán trên cùng một cảnh đêm. ZIP cuối là `dg_v2_acdc_evaluation_seed42.zip`. Khi gián đoạn, gắn ZIP tiến độ vào phiên mới và điền `RESUME_INPUT`.
 
 **Đánh giá DG v1:** notebook04 dùng hai suite DG v1 hoàn chỉnh `(1)` cùng Cityscapes và ACDC. [Hướng dẫn import và input](../docs/KAGGLE_EVALUATION.md).
 

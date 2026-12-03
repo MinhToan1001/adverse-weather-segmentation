@@ -1,6 +1,6 @@
 # Bàn giao DG v2 cho Toàn
 
-Nhánh chia sẻ: **`khang`**. Dùng `git rev-parse HEAD` để kiểm tra phiên bản đang dùng. Ngày 30/11/2026, cả bốn lượt DG v2 đã hoàn tất 20 epoch và có kết quả trên Cityscapes val nội bộ. Bước tiếp theo là đánh giá bốn checkpoint trên ACDC val và chuẩn bị đối chứng ngân hàng style/SHADE. [Bảng điểm và biên bản xác minh](../results/dg_v2_seed42/README.md).
+Pipeline DG v2 được phát triển trên nhánh `khang`. Ngày 30/11/2026, cả bốn lượt đã hoàn tất huấn luyện. Ngày 03/12/2026, cả bốn checkpoint đã được đánh giá trên ACDC validation. [Điểm Cityscapes nội bộ](../results/dg_v2_seed42/README.md) · [Điểm ACDC và biên bản xác minh](../results/dg_v2_acdc_seed42/README.md).
 
 ## Một model, bốn thí nghiệm rõ tên
 

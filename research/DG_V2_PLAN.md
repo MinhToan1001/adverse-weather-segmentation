@@ -1,6 +1,6 @@
 # Đề xuất vòng DG v2: cải thiện lớp yếu và khả năng tổng quát
 
-Cập nhật ngày 30/11/2026. **Đợt 1 đã hoàn tất bốn lượt huấn luyện và có điểm Cityscapes val nội bộ.** Đánh giá ACDC, dữ liệu bổ sung và xác nhận nhiều seed là các bước tiếp theo. [Cách chạy v2](../docs/DG_V2_GUIDE.md) · [Kết quả DG v2](../results/dg_v2_seed42/README.md) · [Kết quả DG v1](../results/dg_evaluation_seed42/README.md).
+Cập nhật ngày 03/12/2026. **Đợt 1 đã hoàn tất bốn lượt huấn luyện và đánh giá ACDC validation.** Baseline dẫn đầu trên ACDC trong seed 42. [Cách chạy v2](../docs/DG_V2_GUIDE.md) · [Kết quả Cityscapes nội bộ](../results/dg_v2_seed42/README.md) · [Kết quả ACDC DG v2](../results/dg_v2_acdc_seed42/README.md).
 
 ## Bằng chứng và giả thuyết
 

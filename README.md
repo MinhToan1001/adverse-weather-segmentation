@@ -8,7 +8,7 @@
 
 Cách làm này gọi là **Domain Generalization (DG)**: học ở điều kiện nguồn, kiểm tra ở điều kiện khác. ACDC không được dùng để train, lấy style hoặc chọn model trong luồng hiện hành.
 
-## Đang làm: B2 DG v2 — hai notebook, mỗi notebook hai thí nghiệm
+## B2 DG v2 đã đánh giá trên ACDC
 
 DG v2 là tên đợt phát triển pipeline. Các mã V0–V3 đã đổi thành tên mô tả; cả bốn thí nghiệm vẫn là **cùng model B2**, mỗi lượt20epoch, khởi tạo độc lập từ encoder ImageNet và head19lớp mới.
 
@@ -19,7 +19,7 @@ DG v2 là tên đợt phát triển pipeline. Các mã V0–V3 đã đổi thàn
 
 Hai bên nạp **cùng code ZIP mới + Cityscapes**, không nạp ACDC hoặc weights cũ. Dùng chung fit2380/dev595 theo thành phố, seed42 và quy tắc chọn checkpoint. Mỗi notebook có ZIP/checkpoint riêng, tiếp tục được khi hết phiên. `suite_complete` là **hai lượt trong nhóm đó đủ20/20**; cần cả hai ZIP để hoàn thành bốn đối chứng.
 
-**Cập nhật 30/11: đã xác minh đủ bốn lượt, mỗi lượt 20 epoch.** [Điểm val nội bộ và kết quả đối chứng](results/dg_v2_seed42/README.md). [Hướng dẫn chạy từng bước](docs/DG_V2_GUIDE.md) · [Bàn giao cho Toàn: dữ liệu/config/augmentation/weights/selection](docs/DG_V2_HANDOFF.md). SHADE/ngân hàng style thuộc phần phát triển tiếp của Toàn, chưa có trong bốn lượt này.
+**Cập nhật 03/12/2026:** bốn checkpoint DG v2 đã được đánh giá trên 406 ảnh ACDC validation. Baseline đạt mIoU cao nhất toàn tập với **50,86%**. Tăng cường thời tiết đạt **49,51%**, trọng số lớp **50,42%**, và kết hợp cả hai **49,68%**. [Kết quả ACDC và kiểm chứng](results/dg_v2_acdc_seed42/README.md) · [Điểm Cityscapes dùng chọn checkpoint](results/dg_v2_seed42/README.md) · [Hướng dẫn huấn luyện DG v2](docs/DG_V2_GUIDE.md).
 
 ## Project hiện làm được gì?
 
@@ -32,7 +32,7 @@ Hai bên nạp **cùng code ZIP mới + Cityscapes**, không nạp ACDC hoặc w
 | Checkpoint và tiếp tục train | Lưu best/last, trạng thái optimizer và RNG; xuất ZIP sau mỗi epoch hoàn thành |
 | Đánh giá và trực quan hóa | mIoU từng lớp/thời tiết, learning curves, ảnh nhãn/dự đoán/lỗi và độ tự tin |
 | Demo Node.js | Upload ảnh, xem mask/overlay, tải kết quả; hiện dùng checkpoint B2 **lịch sử** trên CPU |
-| Kết quả DG mới | **Đủ 6/6 nhánh × 20 epoch và 12 phép đánh giá Cityscapes/ACDC; đã nghiệm thu** |
+| Kết quả DG | DG v2 đã đánh giá bốn checkpoint B2 trên ACDC. DG v1 có sáu checkpoint với 12 phép đánh giá Cityscapes và ACDC. |
 
 Nghiệm thu cập nhật ngày 24/11/2026: **B2 baseline/aug/consistency đạt 73,98%/74,37%/74,44%; DeepLab đạt 71,82%/72,08%/71,58% Cityscapes val500**, mỗi nhánh đủ 20 epoch. Trên nguồn, consistency thấp hơn aug ở DeepLab và chỉ hơn rất ít ở B2. [B2](results/dg_segformer_b2_seed42/README.md) · [DeepLab](results/dg_deeplabv3plus_resnet50_seed42/README.md) · [Sáu checkpoint đã khóa](results/dg_cohort_seed42/README.md). Đánh giá ngày 26/11 đã hoàn tất: ACDC baseline/aug/consistency của **B2 đạt 49,02%/52,47%/52,46%; DeepLab đạt 34,26%/40,35%/42,20%**. Augmentation giúp cả hai model trong seed42; consistency chỉ tăng mIoU gộp ở DeepLab. [Bảng điểm và audit ACDC](results/dg_evaluation_seed42/README.md). [Bằng chứng và kết quả](results/README.md).
 
@@ -60,7 +60,7 @@ Cả B2 và DeepLab đều chạy đủ ba chiến thuật, **khởi tạo độ
 
 ## Thành viên mới bắt đầu từ đâu?
 
-**Đang phát triển DG v2:** [notebook05/06](docs/DG_V2_GUIDE.md) chia hai cặp đối chứng B2 weighting × style nguồn, fit/dev theo thành phố. Input là **code ZIP DG-v2 mới + Cityscapes**, không ACDC. [Cách chạy và phạm vi](docs/DG_V2_GUIDE.md). Đã xong 4/4 lượt GPU v2. [Kết quả val nội bộ và bước đánh giá ACDC](results/dg_v2_seed42/README.md). Giữ nguyên kết quả v1 dưới đây.
+**Tái lập DG v2:** huấn luyện bốn lượt bằng [notebook 05/06](docs/DG_V2_GUIDE.md) với code DG v2 và Cityscapes. Gắn hai output huấn luyện hoàn chỉnh và ACDC vào [notebook 07](notebooks/07_evaluate_dg_v2_acdc.ipynb) để chấm điểm trên GPU.
 
 **Training DG v1 đã hoàn thành; không cần chạy lại notebook train/resume v1.** Giữ hai ZIP suite hoàn chỉnh B2 và DeepLab `(1)` để truy vết. Notebook03 và Release epoch4 ghi lại lượt bàn giao cũ.
 
@@ -82,7 +82,7 @@ src/training/    Trainer, loss, optimizer, DG và checkpoint dùng chung
 src/experiments/ Ghép config, chặn dùng sai dữ liệu, khóa kết quả
 src/evaluation/  Metrics và xuất ảnh đánh giá
 scripts/         Lệnh chuẩn bị, chạy suite, đánh giá và tạo notebook
-notebooks/       05/06 chạy B2 v2; 01–04 giữ cho DG v1 đã hoàn tất
+notebooks/       05/06 huấn luyện B2 DG v2, 07 đánh giá ACDC, 01–04 dành cho DG v1
 web/             Node.js API/giao diện + Python inference
 tests/           Kiểm thử pipeline, checkpoint và protocol
 docs/            Hướng dẫn đọc/chạy/sửa code
