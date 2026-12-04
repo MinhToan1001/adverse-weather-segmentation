@@ -20,7 +20,7 @@ Cohort thực thi local nằm ở `outputs/reviews/dg_cohort_2026-11-24.json`. F
 
 ## Tiếp theo: đánh giá, không train thêm
 
-Kaggle: dùng [notebook04](../../notebooks/04_evaluate_dg_cohort.ipynb) và làm theo [hướng dẫn bốn input](../../docs/KAGGLE_EVALUATION.md). Source lấy từ snapshot train đã khóa, không cần upload code ZIP riêng.
+Kaggle: dùng [notebook04](../../docs/LEGACY_NOTEBOOKS.md) và làm theo [hướng dẫn bốn input](../../docs/KAGGLE_EVALUATION.md). Source lấy từ snapshot train đã khóa, không cần upload code ZIP riêng.
 
 1. Giữ hai ZIP hoàn chỉnh: `dg_segformer_b2_suite_seed42 (1).zip` và `dg_deeplabv3plus_resnet50_suite_seed42 (1).zip`.
 2. Đưa chúng vào cùng môi trường GPU có Cityscapes và ACDC; dùng source/evaluator đã khóa, kiểm hash và freeze sáu candidate tại mount mới.

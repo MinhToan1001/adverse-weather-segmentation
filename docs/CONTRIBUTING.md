@@ -27,7 +27,7 @@ python -m scripts.build_kaggle_notebooks
 npm test
 ```
 
-DG v2 dùng `python -m scripts.build_dg_v2_notebook` sinh notebook05/06 và code ZIP riêng. Sửa notebook qua generator tương ứng; không commit output thực thi. `npm test` chạy kiểm thử API, không cần weights. Kiểm thử trình duyệt cần checkpoint/dataset và dev dependencies; xem [web](../web/README.md).
+DG v2 dùng `python -m scripts.build_dg_v2_notebook` sinh notebook05/06 và code ZIP riêng; `python -m scripts.build_dg_v2_acdc_notebook` sinh notebook07 đánh giá. Các notebook baseline/lịch sử được sinh vào `outputs/legacy_notebooks/`; Git giữ đúng bốn notebook style. Sửa notebook qua generator tương ứng; không commit output thực thi. `npm test` chạy kiểm thử API, không cần weights. Kiểm thử trình duyệt cần checkpoint/dataset và dev dependencies; xem [web](../web/README.md).
 
 Test pretrained chỉ chạy khi đặt `RUN_PRETRAINED_TESTS=1`; `HF_HUB_OFFLINE=1` dùng cache, không tải weights. Tiny CPU QA kiểm tra đường đi dữ liệu/gradient/lưu–khôi phục, không phải đánh giá độ chính xác.
 

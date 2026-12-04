@@ -144,7 +144,8 @@ def plot_history(root,histories):
     import matplotlib.pyplot as plt
     fig,axes=plt.subplots(2,len(histories),figsize=(6*len(histories),7),squeeze=False)
     for column,(arm,history) in enumerate(histories.items()):
-        axes[0,column].set_title(ARM_LABELS[arm])
+        # Research extensions reuse this renderer with their own validated arms.
+        axes[0,column].set_title(ARM_LABELS.get(arm,arm.replace('_',' ')))
         if history:
             epochs=[r['epoch'] for r in history]
             if all('train_loss' in r for r in history):

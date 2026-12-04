@@ -46,8 +46,11 @@ class V2Dataset(ManifestSegmentationDataset):
         return item
 
 
-def train_epoch_run(cfg, stop_after=None, qa=False):
+def train_epoch_run(cfg, stop_after=None, qa=False, method=None):
+    if cfg.get('style_method') and method is None:
+        raise ValueError('Style configuration requires its dedicated training entry point')
     validate(cfg,qa=qa)
+    if method is not None:method.validate(cfg,qa=qa)
     if bool(cfg.get('_qa',False))!=bool(qa):
         raise ValueError('CPU QA must be explicitly marked, never a production result')
     root=Path(cfg['output_dir']);root.mkdir(parents=True,exist_ok=True)
@@ -98,16 +101,26 @@ def train_epoch_run(cfg, stop_after=None, qa=False):
         model.save_pretrained(root/'initial')
         write_json(root/'initialization.json',dict(weights_sha256=sha256_file(root/'initial/model.safetensors'),
             seed=seed,model=cfg['model']['name'],target_data_access='none',qa=qa))
+    if method is not None:method.setup(model,cfg,device,qa=qa)
     write_json(config_path,cfg);write_json(root/'loss_provenance.json',provenance)
     for epoch in range(start,min(stop_after or settings['epochs'],settings['epochs'])):
-        started=time.monotonic();before=step;fit.set_epoch(epoch);model.train();losses=[];paired_count=0
+        started=time.monotonic();before=step;fit.set_epoch(epoch);model.train();losses=[];paired_count=0;components=[]
         optimizer.zero_grad(set_to_none=True)
         if device.type=='cuda':torch.cuda.reset_peak_memory_stats()
         for batch_index,batch in enumerate(loader):
             if batch_index>=batches:break
             divisor=min(accumulation,batches-(batch_index//accumulation)*accumulation)
             paired=random.Random(f'dg-pair:{seed}:{epoch}:{batch_index}').random()<.5
-            info=backward_batch(model,batch,criterion,scaler,divisor,device,paired=paired,amp_enabled=amp)
+            if method is None:
+                info=backward_batch(model,batch,criterion,scaler,divisor,device,paired=paired,amp_enabled=amp)
+            else:
+                info=method.backward(model,batch,criterion,scaler,divisor,device,
+                    paired=paired,amp_enabled=amp,epoch=epoch,batch_index=batch_index)
+                components.append(info)
+                if batch_index%20==0:
+                    print(json.dumps(dict(event='training_batch',epoch=epoch+1,batch=batch_index+1,
+                        batches=batches,loss=info['objective'],device=str(device),
+                        allocated_gb=torch.cuda.max_memory_allocated()/1e9 if device.type=='cuda' else None)),flush=True)
             losses.append(info['objective']);paired_count+=int(paired)
             if (batch_index+1)%accumulation==0 or batch_index+1==batches:
                 old=scaler.get_scale();scaler.step(optimizer);scaler.update();optimizer.zero_grad(set_to_none=True)
@@ -119,6 +132,8 @@ def train_epoch_run(cfg, stop_after=None, qa=False):
         if is_best:best=score;best_epoch=epoch+1
         record=dict(epoch=epoch+1,train_loss=float(np.mean(losses)),dev=metrics,selection_score=score,
             paired_batches=paired_count,global_step=step,qa=qa)
+        if components:
+            record['components']={k:float(np.mean([r[k] for r in components])) for k in components[0]}
         usage=dict(epoch=epoch+1,optimizer_updates=step-before,epoch_seconds=time.monotonic()-started,
             train_seconds=train_seconds,device=str(device),fit_images=len(fit),dev_images=len(dev_loaders['clean'].dataset),
             peak_allocated_bytes=torch.cuda.max_memory_allocated() if device.type=='cuda' else None)

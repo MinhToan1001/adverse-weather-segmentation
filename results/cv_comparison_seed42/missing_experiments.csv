@@ -1,0 +1,5 @@
+﻿item,status,reason
+Published DG method baseline,not_run,No measured paper-method result yet; method selection/implementation required
+New paper-based proposed method,not_run,No full training or measured evaluation yet
+B2 source suite ACDC,not_evaluated_in_saved_record,Training exists; needs audited target evaluation
+Standard inference latency,not_measured,Training/evaluation wall time is not model inference latency

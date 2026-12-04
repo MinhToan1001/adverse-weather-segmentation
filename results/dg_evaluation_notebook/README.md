@@ -3,7 +3,7 @@
 **Cập nhật 26/11/2026:** đã đánh giá đủ sáu checkpoint trên Cityscapes val500 và ACDC val406. [Kết quả đã nghiệm thu](../dg_evaluation_seed42/README.md). Các bước/chứng cứ bên dưới ghi lại thời điểm trước đánh giá.
 
 
-Ngày 24/11/2026. [Notebook04](../../notebooks/04_evaluate_dg_cohort.ipynb) · [Hướng dẫn import và bốn input](../../docs/KAGGLE_EVALUATION.md) · [Biên bản kiểm tra thực tế](verification.json).
+Ngày 24/11/2026. [Notebook04](../../docs/LEGACY_NOTEBOOKS.md) · [Hướng dẫn import và bốn input](../../docs/KAGGLE_EVALUATION.md) · [Biên bản kiểm tra thực tế](verification.json).
 
 Notebook tự chạy 12 job: sáu best checkpoint đã khóa × Cityscapes val500 và ACDC val406. Source evaluator lấy nguyên snapshot train, kiểm 68 hash; không sửa trainer/model/loss hoặc học thêm target. Kết quả xuất CSV, biểu đồ, confusion matrix từng ảnh và panel trực quan.
 

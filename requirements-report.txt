@@ -1,0 +1,3 @@
+# Optional CPU notebook presentation dependencies; training does not need these.
+pandas>=2.2,<3
+ipython>=8,<10

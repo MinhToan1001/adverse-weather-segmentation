@@ -1,0 +1,24 @@
+{
+  "scope": "Random model and artificial tensors: software QA only, not Cityscapes or model quality",
+  "model": "segformer_b2",
+  "feature_channels": [
+    64,
+    128,
+    320,
+    512
+  ],
+  "device": "cpu",
+  "torch": "2.14.1+cpu",
+  "precision": "float32",
+  "target_access": false,
+  "status": "passed",
+  "decoder_initial_identity_exact": true,
+  "checkpoint_files_verified": true,
+  "arms": [
+    "clean",
+    "absolute_clean",
+    "absolute_weather",
+    "shuffled_delta",
+    "paired_delta"
+  ]
+}

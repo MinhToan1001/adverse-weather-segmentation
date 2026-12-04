@@ -1,0 +1,100 @@
+{
+  "source": "https://www.kaggle.com/code/thanhtung815vs1/notebook7f07f3844d?scriptVersionId=377479938",
+  "arm": "absolute_weather",
+  "archives": {
+    "report": {
+      "bytes": 1680642,
+      "entries": 50,
+      "sha256": "e82f07b085f7f1b80b103bcaed638cc16870cd95639c83fdc0137d9debea0dbe",
+      "crc_verified": true
+    },
+    "evaluation": {
+      "bytes": 1706645,
+      "entries": 925,
+      "sha256": "2efc8b5b4bfb1bccdde5b4a88dee090061c7dea3c254a9f296e414f81b80abf6",
+      "crc_verified": true
+    },
+    "acdc_test_submission": {
+      "bytes": 37343165,
+      "entries": 2000,
+      "sha256": "605b9e3a8fece8a0bf66ec4edb3f3d27b81a2c8f6781e1f4e745b69c34e3647e",
+      "crc_verified": true
+    }
+  },
+  "epochs": 20,
+  "best_epoch": 18,
+  "frozen": {
+    "arm": "absolute_weather",
+    "best_epoch": 18,
+    "source_selection_score": 0.7011889998386807,
+    "weights_sha256": "94052e0dc3942e50057178be2b97634dbb980bc14b338e9fb1eaebd24b3fb609",
+    "config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+    "training_config_sha256": "87e3c3d87cde44edf182e67a5b0854597c8b82442dd2d694902528b5bd4d7b1e",
+    "history_sha256": "690c7737d7a8aea7430217b6d01bff3dad0b6e1db166789a725b4a03fcf98e64",
+    "selection": "source dev only; no target feedback",
+    "image_size": [
+      512,
+      1024
+    ],
+    "dtype": "float32",
+    "tta": false
+  },
+  "full_checkpoint_weights_downloaded": false,
+  "paired_control_matched": true,
+  "per_image_confusions_verified": 906,
+  "recomputed": {
+    "official-city": {
+      "all": {
+        "images": 500,
+        "miou": 0.7291008476716302
+      },
+      "cityscapes": {
+        "images": 500,
+        "miou": 0.7291008476716302
+      }
+    },
+    "official-acdc": {
+      "all": {
+        "images": 406,
+        "miou": 0.5086944424017187
+      },
+      "fog": {
+        "images": 100,
+        "miou": 0.6607328050534026
+      },
+      "night": {
+        "images": 106,
+        "miou": 0.2683256562654006
+      },
+      "rain": {
+        "images": 100,
+        "miou": 0.5651975129527403
+      },
+      "snow": {
+        "images": 100,
+        "miou": 0.5178487037138146
+      }
+    }
+  },
+  "test_export": {
+    "status": "predictions_complete_scores_pending_server",
+    "n_images": 2000,
+    "domains": {
+      "fog": 500,
+      "night": 500,
+      "rain": 500,
+      "snow": 500
+    },
+    "native_size": [
+      1920,
+      1080
+    ],
+    "label_range": [
+      0,
+      18
+    ],
+    "all_pngs_decoded_and_validated": true,
+    "official_test_miou": null,
+    "archive_hash_matches_kaggle_log": true
+  }
+}

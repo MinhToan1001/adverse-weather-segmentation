@@ -1,0 +1,114 @@
+{
+  "source": "https://www.kaggle.com/code/nguyenminhtoan/b2-paired-delta-resume20-final-eval-seed42?scriptVersionId=377026677",
+  "arm": "paired_delta",
+  "seed": 42,
+  "epochs": 20,
+  "best_epoch": 18,
+  "history_hash_verified": true,
+  "per_image_confusions_verified": 906,
+  "recomputed": {
+    "official-city": {
+      "images": 500,
+      "miou": 0.7286384013184645
+    },
+    "official-acdc": {
+      "images": 406,
+      "miou": 0.511349029514719
+    }
+  },
+  "checkpoint_hash_metadata_consistent": true,
+  "full_checkpoint_weights_downloaded": false,
+  "summary": [
+    {
+      "arm": "paired_delta",
+      "scope": "official-city",
+      "domain": "all",
+      "n_images": "500",
+      "miou": "0.7286384013184645"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-city",
+      "domain": "cityscapes",
+      "n_images": "500",
+      "miou": "0.7286384013184645"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "all",
+      "n_images": "406",
+      "miou": "0.5113490295147191"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "fog",
+      "n_images": "100",
+      "miou": "0.6615711319945806"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "night",
+      "n_images": "106",
+      "miou": "0.27329774948544794"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "rain",
+      "n_images": "100",
+      "miou": "0.5665244625975715"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "snow",
+      "n_images": "100",
+      "miou": "0.5176372767296991"
+    }
+  ],
+  "weakest_acdc_classes": [
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "all",
+      "class_id": "12",
+      "class_name": "rider",
+      "iou": "0.17614786970735774"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "all",
+      "class_id": "4",
+      "class_name": "fence",
+      "iou": "0.27625186723235284"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "all",
+      "class_id": "17",
+      "class_name": "motorcycle",
+      "iou": "0.2786548025315059"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "all",
+      "class_id": "18",
+      "class_name": "bicycle",
+      "iou": "0.29808585337973686"
+    },
+    {
+      "arm": "paired_delta",
+      "scope": "official-acdc",
+      "domain": "all",
+      "class_id": "3",
+      "class_name": "wall",
+      "iou": "0.2986058784227037"
+    }
+  ]
+}

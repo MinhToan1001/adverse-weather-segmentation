@@ -69,7 +69,7 @@ def test_generated_v2_setup_accepts_extracted_new_code_and_train_only_city(tmp_p
     from scripts.kaggle_bootstrap import extract_safe
     import os
     import sys
-    _,bundle=build();notebook=ROOT/'notebooks'/NOTEBOOKS[group][0]
+    _,bundle=build();notebook=ROOT/'outputs/legacy_notebooks'/NOTEBOOKS[group][0]
     inputs=tmp_path/'input';extract_safe(bundle,inputs/'code')
     city=inputs/'city/Cityscape'
     for folder in ['leftImg8bit/train','gtFine/train']:(city/folder).mkdir(parents=True)

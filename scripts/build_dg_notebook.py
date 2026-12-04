@@ -1,4 +1,5 @@
 """Build one automatic three-strategy DG notebook per model."""
+from scripts.notebook_paths import legacy_notebook as legacy_path
 import ast
 import json
 from pathlib import Path
@@ -105,7 +106,7 @@ finally:
         c=dict(id=f'dg-{model}-{i}',cell_type=kind,metadata={},source=text.splitlines(True))
         if kind=='code':ast.parse(text);c.update(outputs=[],execution_count=None)
         cells.append(c)
-    path=ROOT/'notebooks'/NOTEBOOKS[model]
+    path=legacy_path(NOTEBOOKS[model])
     path.write_text(json.dumps(dict(cells=cells,nbformat=4,nbformat_minor=5,
         metadata=dict(kernelspec=dict(display_name='Python3',language='python',name='python3'),
                       language_info=dict(name='python'),accelerator='GPU')),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

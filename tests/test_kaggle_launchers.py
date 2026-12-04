@@ -9,7 +9,7 @@ import pytest
 import torch
 
 from scripts.build_kaggle_notebooks import build as package
-from scripts.build_dg_notebook import NOTEBOOKS, ROOT
+from scripts.build_dg_notebook import NOTEBOOKS, ROOT, build as build_legacy
 from scripts.kaggle_bootstrap import extract_safe,resolve_source
 
 
@@ -29,7 +29,7 @@ def test_fresh_dg_setup_finds_cityscapes_and_code_zip_or_folder(tmp_path,monkeyp
         for folder in ['leftImg8bit','gtFine']:(city/folder/split).mkdir(parents=True)
     base=tmp_path/'working'
     repo=base/f'project_{model}_suite'
-    notebook=json.loads((ROOT/'notebooks'/NOTEBOOKS[model]).read_text(encoding='utf-8'))
+    notebook=json.loads(build_legacy(model).read_text(encoding='utf-8'))
     code=''.join(notebook['cells'][1]['source'])
     replacements={"/kaggle/input":inputs,'/kaggle/working':base}
     for old,new in replacements.items():code=code.replace(f'Path({old!r})',f'Path({str(new)!r})')

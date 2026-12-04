@@ -1,11 +1,12 @@
 """Build current notebooks and a code-only Kaggle upload bundle."""
 from pathlib import Path
 import zipfile
-from scripts.build_dg_notebook import build_all as build_dg
+from scripts.build_b2_style_notebook import build as build_style
+from scripts.notebook_paths import ACTIVE_NOTEBOOKS
 ROOT=Path(__file__).resolve().parents[1]
 
 def build():
-    notebooks=build_dg()
+    notebooks=[build_style(arm) for arm in ACTIVE_NOTEBOOKS]
     destination=ROOT/'outputs/kaggle/project-code.zip'
     destination.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as archive:

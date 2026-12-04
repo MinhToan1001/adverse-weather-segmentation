@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-28",
+  "scope": "CPU software QA only; no dataset training, no ACDC, no Kaggle GPU",
+  "pytest": {
+    "passed": 251,
+    "skipped": 4,
+    "warnings": 10,
+    "seconds": 243.21
+  },
+  "web_test": "passed",
+  "notebook_build": "passed",
+  "b2_tiny_control_qa": "passed",
+  "code_sha256": {
+    "src/research/paired_style.py": "c16687c6cf6654108c2e30da7226ac0307ccae86f317bfda25b32cbfe7df86c1",
+    "src/research/segformer_style.py": "c750a103983dabbf366b6f5d4778d930c253a39dc722fe5f98b4cda6ea5a69f8",
+    "src/research/shade_losses.py": "a9e55c198fa320064a47de31368d687d004c6a3bc97548b5b51a1def7e8e284b",
+    "scripts/run_paired_style_pilot.py": "f0925d49dc12e4640a97ec6530fe49140bdc812fdad17d1a7d97a6e713289a85",
+    "scripts/verify_paired_style.py": "cf4e4748d9ab12188e75ac301a048e17f25e99c7889d5129f6bd4784c2477665",
+    "tests/test_paired_style.py": "ed17c998a37f807a2c2bcead3c937936e6ad962d248d371dd5c226a1d3385715",
+    "tests/test_shade_losses.py": "d6febf49a9c5c5e48ac27cdb52cd715e245fe4edd912ce68a6119d2c5d5ff7a3"
+  }
+}

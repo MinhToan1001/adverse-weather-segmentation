@@ -1,0 +1,23 @@
+{
+  "scope": "Measured CV results; reporting structure inspired by the supplied NLP notebook",
+  "training_started": false,
+  "main_comparison": "four matched B0 legacy20/seed42 DG runs",
+  "source_suites": "B2/DeepLab shown separately; no invented ACDC scores or cross-recipe causal claims",
+  "target_scope": "ACDC val406, public and historically inspected; not hidden test",
+  "bootstrap": "paired recording groups stratified by weather; conditional on one training seed",
+  "bootstrap_repetitions": 1000,
+  "recording_groups": {
+    "fog": 3,
+    "night": 2,
+    "rain": 8,
+    "snow": 8
+  },
+  "paper_scores_in_measured_table": false,
+  "report_sources": {
+    "outputs\\k2-comparison-version2\\baseline\\evaluation_summary.json": "4a5f18f9ba84afffb3e93ececb4de6d214527eeeb6b20b5ed12bb2c83ba891bb",
+    "outputs\\k2-controls-seed42\\aug\\evaluation_summary.json": "87c1c4ddf4d08561e89d73629b21f1cb8a1b4938ccdca9c591b6e4f4056a2ca7",
+    "outputs\\k2-controls-seed42\\film\\evaluation_summary.json": "cd758f4a8add8a1d614daf0a9cfa5f81b5d9710ee9b9c576f14ac721a412f5ec",
+    "outputs\\k2-comparison-version2\\k1_k2\\evaluation_summary.json": "45e8da865502c8a58b42890070d457301c0b64539e2b4e13fdca950afa0b0b83"
+  },
+  "source_audit_sha256": "946ac447b2aba21f98b1bd852e0ad2f4d705276cc036ed39142e74c1a8040bc5"
+}

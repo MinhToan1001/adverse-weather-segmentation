@@ -1,0 +1,7 @@
+﻿model,arm,completed_epochs,status,cityscapes_val_miou_pct,acdc_val_miou_pct,train_val_hours,scope
+B2,baseline,20,complete,73.97656128523191,,3.2684053158016666,source validation selection; ACDC evaluation not present in this artifact
+B2,aug,20,complete,74.37070968078258,,4.515539760790834,source validation selection; ACDC evaluation not present in this artifact
+B2,consistency,20,complete,74.44164858060172,,4.6528470378475,source validation selection; ACDC evaluation not present in this artifact
+DeepLabV3+ R50,baseline,20,complete,71.82111496925113,,2.879117489791944,source validation selection; ACDC evaluation not present in this artifact
+DeepLabV3+ R50,aug,20,complete,72.08427946500365,,4.062419535615276,source validation selection; ACDC evaluation not present in this artifact
+DeepLabV3+ R50,consistency,4,partial_do_not_rank,,,0.8143561916077771,source validation selection; ACDC evaluation not present in this artifact

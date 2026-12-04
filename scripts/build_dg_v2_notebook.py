@@ -1,4 +1,5 @@
 """Build two B2 launchers (two experiments each) and one shared code bundle."""
+from scripts.notebook_paths import legacy_notebook as legacy_path
 import ast
 import json
 from pathlib import Path
@@ -130,7 +131,7 @@ if status['status']!='suite_complete':print('Giữ ZIP; mở phiên mới cùng 
             cells.append(cell)
         notebook=dict(cells=cells,metadata=dict(kernelspec=dict(display_name='Python 3',language='python',name='python3'),
             language_info=dict(name='python')),nbformat=4,nbformat_minor=5)
-        path=ROOT/'notebooks'/name
+        path=legacy_path(name)
         path.write_text(json.dumps(notebook,ensure_ascii=False,indent=1)+'\n',encoding='utf-8',newline='\n')
         paths.append(path)
     bundle=ROOT/'outputs/kaggle/project-code-dg-v2.zip';bundle.parent.mkdir(parents=True,exist_ok=True)

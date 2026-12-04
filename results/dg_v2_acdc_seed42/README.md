@@ -1,6 +1,6 @@
 # SegFormer-B2 DG v2 trên ACDC validation
 
-Nghiệm thu ngày 03/12/2026 từ `dg_v2_acdc_evaluation_seed42.zip`. Bốn checkpoint đã được chọn trên Cityscapes validation nội bộ, rồi đánh giá trên cùng 406 ảnh ACDC validation. Mỗi lượt huấn luyện 20 epoch với seed 42 và chỉ dùng ảnh nguồn Cityscapes. [Kết quả huấn luyện và quy tắc chọn checkpoint](../dg_v2_seed42/README.md) · [Notebook đánh giá](../../notebooks/07_evaluate_dg_v2_acdc.ipynb).
+Nghiệm thu ngày 03/12/2026 từ `dg_v2_acdc_evaluation_seed42.zip`. Bốn checkpoint đã được chọn trên Cityscapes validation nội bộ, rồi đánh giá trên cùng 406 ảnh ACDC validation. Mỗi lượt huấn luyện 20 epoch với seed 42 và chỉ dùng ảnh nguồn Cityscapes. [Kết quả huấn luyện và quy tắc chọn checkpoint](../dg_v2_seed42/README.md) · [Notebook đánh giá](../../docs/LEGACY_NOTEBOOKS.md).
 
 | Chiến thuật B2 | Epoch chọn | ACDC tổng | Sương mù (100) | Đêm (106) | Mưa (100) | Tuyết (100) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -1,0 +1,4 @@
+﻿technique,control,method,cityscapes_delta_pp,acdc_delta_pp,ci_low_pp,ci_high_pp,ci_includes_zero,interpretation
+K1,B0,B0 + K1,-3.551415034010688,-0.3384115633948914,-1.1606727355071558,0.24523110191904246,True,"exploratory; recording uncertainty only, not training-seed stability"
+FiLM given K1,B0 + K1,B0 + K1 + FiLM,0.08435170395313207,-0.09863366437708465,-0.44884812679613917,0.2943110906793858,True,"exploratory; recording uncertainty only, not training-seed stability"
+Auxiliary condition loss,B0 + K1 + FiLM,B0 + K1 + FiLM + condition loss,-0.5877519783299121,-0.6903056764066273,-1.1849516745457023,-0.2609611240626828,False,"exploratory; recording uncertainty only, not training-seed stability"

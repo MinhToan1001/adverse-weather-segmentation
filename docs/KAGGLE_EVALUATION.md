@@ -1,6 +1,8 @@
+> Luồng lịch sử: notebook được tạo cục bộ trong outputs/legacy_notebooks/. Xem [cách tạo lại](LEGACY_NOTEBOOKS.md); bốn notebook hiện hành ở [đây](../notebooks/README.md).
+
 # Đánh giá sáu checkpoint trên Kaggle
 
-Notebook: [04_evaluate_dg_cohort.ipynb](../notebooks/04_evaluate_dg_cohort.ipynb). Chỉ inference và chấm điểm; không train thêm. Dùng source và best checkpoint đã khóa trong hai suite, không cần code ZIP riêng.
+Notebook: [04_evaluate_dg_cohort.ipynb](LEGACY_NOTEBOOKS.md). Chỉ inference và chấm điểm; không train thêm. Dùng source và best checkpoint đã khóa trong hai suite, không cần code ZIP riêng.
 
 ## 1. Import notebook
 

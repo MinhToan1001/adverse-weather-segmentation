@@ -6,10 +6,11 @@ import json
 from pathlib import Path
 from textwrap import wrap
 from zipfile import ZIP_DEFLATED, ZipFile
+from scripts.notebook_paths import legacy_notebook
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOK = ROOT / 'notebooks/07_evaluate_dg_v2_acdc.ipynb'
+NOTEBOOK = legacy_notebook('07_evaluate_dg_v2_acdc.ipynb')
 
 INPUTS = """\
 from pathlib import Path

@@ -1,0 +1,10 @@
+paired_delta: Cityscapes val 72.86%; ACDC val 51.13%.
+shuffled_delta: Cityscapes val 72.89%; ACDC val 50.96%.
+absolute_weather: Cityscapes val 72.91%; ACDC val 50.87%.
+paired_delta versus absolute_weather / official-city: -0.046 percentage points.
+paired_delta versus absolute_weather / official-acdc: +0.265 percentage points.
+paired_delta versus shuffled_delta / official-city: -0.029 percentage points.
+paired_delta versus shuffled_delta / official-acdc: +0.179 percentage points.
+Missing final validation results: baseline, shade_b2
+
+Measured results only. Missing runs remain missing. Train/dev curves document optimization; Cityscapes val500 and ACDC val406 are final validation evaluations, not official test scores. Official ACDC test2000 / Cityscapes test1525 labels are withheld: prediction export needs server scoring. No conclusion of improvement is justified without matched controls. Bootstrap intervals concern evaluation recording groups for one trained seed, not variation across training seeds.

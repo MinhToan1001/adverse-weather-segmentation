@@ -1,0 +1,5 @@
+﻿arm,backbone,bank,loss,bank_images,bank_size
+shade_b2,SegFormer-B2,clean absolute,CE + SC + RC,128,64
+paired_delta,SegFormer-B2,same-scene weather delta,CE + SC + RC,128,64
+shuffled_delta,SegFormer-B2,wrong-scene weather delta,CE + SC + RC,128,64
+absolute_weather,SegFormer-B2,K1 absolute weather,CE + SC + RC,128,64

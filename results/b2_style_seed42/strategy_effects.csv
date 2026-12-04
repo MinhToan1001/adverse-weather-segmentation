@@ -1,0 +1,5 @@
+﻿contrast,method,control,scope,delta_miou_pp,ci_low_pp,ci_high_pp,ci_scope
+Paired delta versus absolute weather,paired_delta,absolute_weather,official-city,-0.04624463531656131,,,not computed: require per-image ACDC caches
+Paired delta versus absolute weather,paired_delta,absolute_weather,official-acdc,0.2654587113000373,-0.1816880051768613,0.7479700900084771,weather-stratified recording bootstrap; one training seed; exploratory val
+Correct pairing versus shuffled pairing,paired_delta,shuffled_delta,official-city,-0.028912049559248754,,,not computed: require per-image ACDC caches
+Correct pairing versus shuffled pairing,paired_delta,shuffled_delta,official-acdc,0.17880992543709562,-0.49680111551227674,0.6338642432123444,weather-stratified recording bootstrap; one training seed; exploratory val

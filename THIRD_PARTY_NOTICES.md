@@ -23,3 +23,17 @@ Lin et al., ICCV2017 (https://arxiv.org/abs/1708.02002) and Milletari et al.,201
 (https://arxiv.org/abs/1606.04797), with the exact project reductions implemented
 in src/training/losses.py. These optional historical objectives are not enabled
 in the current DG recipe and are not claims of new loss functions.
+
+K1 weather effects in `src/data/augmentations/weather/` are project-written
+implementations of atmospheric scattering and shot/read-noise approximations,
+plus heuristic 2D rain/snow overlays. Conceptual references, exact assumptions
+and limitations are listed in `docs/K1_WEATHER.md`. No Foggy Cityscapes or
+Unprocessing source code, dataset, calibration file or pretrained weight is
+bundled. This is not a claim to reproduce either complete published pipeline.
+
+`src/models/proposed/weatherseg_b0.py` adapts the SegFormer encoder traversal
+from Hugging Face Transformers4.57.6 (NVIDIA / Hugging Face, Apache-2.0), with
+stage-wise statistical conditioning and a project auxiliary head. The FiLM
+conditioning idea is credited to Perez et al., AAAI2018,
+https://arxiv.org/abs/1709.07871. No claim of inventing FiLM or reproducing its
+original visual-reasoning experiments is made.
