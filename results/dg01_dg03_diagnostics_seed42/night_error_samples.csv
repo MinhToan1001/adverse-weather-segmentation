@@ -1,0 +1,10 @@
+role,class,manifest_index,image,mask,missed_pixels
+high_missed_pixels,rider,162,night/val/GOPR0356/GOPR0356_frame_000339_rgb_anon.png,night/val/GOPR0356/GOPR0356_frame_000339_gt_labelTrainIds.png,5464
+high_missed_pixels,bicycle,134,night/val/GOPR0351/GOPR0351_frame_000141_rgb_anon.png,night/val/GOPR0351/GOPR0351_frame_000141_gt_labelTrainIds.png,116611
+high_missed_pixels,motorcycle,195,night/val/GOPR0356/GOPR0356_frame_000458_rgb_anon.png,night/val/GOPR0356/GOPR0356_frame_000458_gt_labelTrainIds.png,33080
+high_missed_pixels,truck,145,night/val/GOPR0351/GOPR0351_frame_000745_rgb_anon.png,night/val/GOPR0351/GOPR0351_frame_000745_gt_labelTrainIds.png,9756
+high_missed_pixels,person,193,night/val/GOPR0356/GOPR0356_frame_000452_rgb_anon.png,night/val/GOPR0356/GOPR0356_frame_000452_gt_labelTrainIds.png,50172
+fixed_random,,184,night/val/GOPR0356/GOPR0356_frame_000414_rgb_anon.png,night/val/GOPR0356/GOPR0356_frame_000414_gt_labelTrainIds.png,878351
+fixed_random,,114,night/val/GOPR0351/GOPR0351_frame_000071_rgb_anon.png,night/val/GOPR0351/GOPR0351_frame_000071_gt_labelTrainIds.png,760922
+fixed_random,,103,night/val/GOPR0351/GOPR0351_frame_000047_rgb_anon.png,night/val/GOPR0351/GOPR0351_frame_000047_gt_labelTrainIds.png,757183
+existing_panel,,100,night/val/GOPR0351/GOPR0351_frame_000033_rgb_anon.png,night/val/GOPR0351/GOPR0351_frame_000033_gt_labelTrainIds.png,850449

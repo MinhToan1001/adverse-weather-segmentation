@@ -94,7 +94,11 @@ class ManifestSegmentationDataset(Dataset):
         crop_left = random.randint(0, max(0, resized_w - target_w))
         crop_top = random.randint(0, max(0, resized_h - target_h))
         if self.class_crop:
-            chosen = choose_class_crop(mask, self.size, self.class_crop)
+            crop_rng = random
+            if 'target_class_ids' in self.class_crop:
+                # Keep scale, padding and flip on the same stream as the control.
+                crop_rng = random.Random(f'targeted-crop:{self.seed}:{self.epoch}:{photo_index}')
+            chosen = choose_class_crop(mask, self.size, self.class_crop, rng=crop_rng)
             if chosen is not None:
                 crop_top, crop_left = chosen['top'], chosen['left']
                 if crop_info is not None:

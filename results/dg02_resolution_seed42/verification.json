@@ -1,0 +1,56 @@
+{
+  "ticket": "DG-02",
+  "seed": 42,
+  "best_epoch": 18,
+  "checkpoint_checksums": {
+    "config.json": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+    "model.safetensors": "f5e705c968f6cd705245f65fb05684e53fd6c9a239e891443a394889ebf56a35"
+  },
+  "archive": {
+    "file": "dg02_resolution_comparison_seed42.zip",
+    "bytes": 3627504,
+    "sha256": "04c53cb95ad57effdc8f08cf9e3128fb150ec31232e41f71861c0b00abf36270",
+    "crc_verified": true
+  },
+  "image_sizes": [
+    [
+      512,
+      1024
+    ],
+    [
+      768,
+      1536
+    ]
+  ],
+  "gpu": "Tesla T4",
+  "dtype": "float32",
+  "tta": false,
+  "ignore_index": 255,
+  "split_counts": {
+    "cityscapes_dev": {
+      "cityscapes": 595
+    },
+    "acdc_val": {
+      "fog": 100,
+      "night": 106,
+      "rain": 100,
+      "snow": 100
+    }
+  },
+  "manifest_sha256": {
+    "cityscapes_dev": "64050f121418d7402c32c06552cb3903afa9a73b60ab546c6e706aa8a9e4b6a4",
+    "acdc_val": "ffb212442d1d6d0eb8896001a926db58b1d135da7bbdad63343b27a93ed80966"
+  },
+  "verified_evaluations": 4,
+  "verified_confusion_matrices": 2002,
+  "local_pairs_verified": 1001,
+  "matched_local_gt_histograms": true,
+  "previous_dg_v2_baseline_byte_identical_acdc_512_confusions": 406,
+  "verified_report_rows": {
+    "miou": 6,
+    "per_class": 228,
+    "target_class_deltas": 30,
+    "timing": 4
+  },
+  "scope": "Scores and deltas recomputed from the archived per-image matrices."
+}

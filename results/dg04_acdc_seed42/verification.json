@@ -1,0 +1,25 @@
+{
+  "status": "verified",
+  "scope": "official-acdc-val",
+  "seed": 42,
+  "baseline_epoch": 18,
+  "dg04_epoch": 18,
+  "archive_sha256": "411545f3a25189f18335eebd069cca71a7d683f30c2c5433ad57cf792672b0fb",
+  "dg04_weights_sha256": "755b45b5a8cfe11049496baa105a87adb188ff321572dfd87b2a7f2eac25ee70",
+  "baseline_weights_sha256": "f5e705c968f6cd705245f65fb05684e53fd6c9a239e891443a394889ebf56a35",
+  "candidate_metrics_sha256": "fe708e995d8d9955de9b21d8b6fe38a128408e82eac072161135d7603784d0a9",
+  "baseline_metrics_sha256": "3c1d3799321a1326f8de5ab1aaaf148d35196fba1ed47ca93c6d6099591aed8e",
+  "manifest_sha256": "ffb212442d1d6d0eb8896001a926db58b1d135da7bbdad63343b27a93ed80966",
+  "local_label_histograms_verified": 406,
+  "confusion_matrices_verified": 812,
+  "image_size": [
+    512,
+    1024
+  ],
+  "dtype": "float32",
+  "device": "cuda",
+  "tta": false,
+  "ignore_index": 255,
+  "night_recordings": 2,
+  "criterion": "archived inference, recomputed metrics and verified local label histograms"
+}

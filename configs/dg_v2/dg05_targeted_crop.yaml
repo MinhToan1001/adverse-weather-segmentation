@@ -1,0 +1,6 @@
+class_aware_crop:
+  probability: 0.5
+  min_pixels: 64
+  attempts: 10
+  target_class_ids: [12, 17, 18]
+expected_initial_sha256: f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a

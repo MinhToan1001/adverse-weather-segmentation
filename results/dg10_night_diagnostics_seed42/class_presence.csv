@@ -1,0 +1,13 @@
+method,label,frames_with_gt,frames_tp_zero,frames_recall_gt0_lt10,frames_recall_ge10
+baseline,rider,25,21,1,3
+baseline,motorcycle,17,15,1,1
+baseline,bicycle,34,22,4,8
+weighted_ce,rider,25,19,2,4
+weighted_ce,motorcycle,17,14,0,3
+weighted_ce,bicycle,34,18,3,13
+dg04,rider,25,20,2,3
+dg04,motorcycle,17,15,1,1
+dg04,bicycle,34,20,4,10
+dg05,rider,25,21,0,4
+dg05,motorcycle,17,16,1,0
+dg05,bicycle,34,22,1,11

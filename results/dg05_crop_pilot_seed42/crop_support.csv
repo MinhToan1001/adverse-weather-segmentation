@@ -1,0 +1,6 @@
+class,baseline_crops_ge64,guided_crops_ge64,delta_crops,baseline_pixels,guided_pixels,guided_class_selected
+rider,704,708,4,1852663,1873652,69
+bicycle,1207,1222,15,4843210,5013598,102
+motorcycle,339,344,5,1134980,1144106,30
+truck,275,276,1,3384389,3553159,16
+person,1711,1725,14,13778647,13963758,137

@@ -1,4 +1,4 @@
-# Bốn notebook hiện hành — SegFormer-B2, seed42
+# Bốn notebook huấn luyện style — SegFormer-B2, seed42
 
 | Notebook | Chiến thuật | Mặc định |
 | --- | --- | --- |
@@ -47,3 +47,20 @@ máy chủ benchmark. TEST_DATASETS=['acdc'] mặc định, thêm 'city' nếu c
 
 Xem [hướng dẫn](../docs/B2_STYLE_TRAINING.md).
 Notebook lịch sử chỉ tạo lại cục bộ theo [hướng dẫn cũ](../docs/LEGACY_NOTEBOOKS.md).
+
+## Notebook kiểm thử DG v2
+
+Các notebook dưới đây đi kèm những thử nghiệm trên Cityscapes và ACDC của nhóm. Notebook 16 dùng hai checkpoint đã huấn luyện và chấm bản gộp trên GPU. [Kết quả nghiệm thu](../results/b2_ensemble_acdc_seed42/README.md)
+
+| Notebook | Phép thử |
+| --- | --- |
+| [07_evaluate_dg_v2_acdc.ipynb](dg_followups/07_evaluate_dg_v2_acdc.ipynb) | Đánh giá bốn checkpoint tốt nhất của DG v2 trên 406 ảnh ACDC validation. Gắn hai output huấn luyện đã hoàn tất và ACDC. |
+| [08_dg02_resolution_comparison.ipynb](dg_followups/08_dg02_resolution_comparison.ipynb) | So sánh 512 × 1024 và 768 × 1536 trên cùng checkpoint B2 baseline. [Hướng dẫn chạy DG-02](../docs/DG_02_RESOLUTION_GUIDE.md). |
+| [09_dg01_night_error_review.ipynb](dg_followups/09_dg01_night_error_review.ipynb) | Xuất ảnh gốc, nhãn, dự đoán và vùng sai cho 9 ảnh đêm ACDC đã chọn. Gắn output baseline notebook 05 và ACDC. |
+| [10_dg04_style_bank.ipynb](dg_followups/10_dg04_style_bank.ipynb) | Train một lượt B2 đối chứng 20 epoch với ngân hàng phong cách. Mã đã nhúng, gắn Cityscapes. [Hướng dẫn DG-04](../docs/DG_04_STYLE_BANK_GUIDE.md). |
+| [11_evaluate_dg04_acdc.ipynb](dg_followups/11_evaluate_dg04_acdc.ipynb) | Chấm checkpoint DG-04 epoch 18 trên ACDC validation. Gắn ACDC và kết quả notebook 10 hoặc gói `best` rút gọn. [Kết quả train và cách chạy](../results/dg04_style_bank_seed42/README.md). |
+| [12_dg05_targeted_crop.ipynb](dg_followups/12_dg05_targeted_crop.ipynb) | Train một lượt SegFormer-B2 20 epoch với crop ưu tiên `rider`, xe máy và xe đạp. Gắn Cityscapes. [Hướng dẫn DG-05](../docs/DG_05_TARGETED_CROP_GUIDE.md). |
+| [13_evaluate_dg05_acdc.ipynb](dg_followups/13_evaluate_dg05_acdc.ipynb) | Chấm checkpoint DG-05 epoch 18 trên ACDC validation. Gắn ACDC và output notebook 12 hoặc ZIP `best` rút gọn. [Kết quả train và cách chạy](../results/dg05_targeted_crop_seed42/README.md). |
+| [14_dg09_ce_dice.ipynb](dg_followups/14_dg09_ce_dice.ipynb) | Kiểm thử năm batch GPU rồi chạy một lượt B2 20 epoch với CE + Dice. Gắn Cityscapes. [Kế hoạch kiểm thử](../research/DG_WORK_2026-12-05.md#dg-09--phép-thử-mới-ưu-tiên). |
+| [15_evaluate_dg09_acdc.ipynb](dg_followups/15_evaluate_dg09_acdc.ipynb) | Chấm CE + Dice tại epoch 18 trên ACDC, đối chiếu CE và Weighted CE. [Kết quả train và cách chạy](../results/dg09_ce_dice_seed42/README.md). |
+| [16_evaluate_b2_ensemble.ipynb](dg_followups/16_evaluate_b2_ensemble.ipynb) | Gộp 50/50 xác suất từ checkpoint Paired Delta và CE + Dice. Chấm 406 ảnh ACDC validation trên GPU. Gắn ACDC và hai output đã huấn luyện. Mã nguồn đã nhúng. |

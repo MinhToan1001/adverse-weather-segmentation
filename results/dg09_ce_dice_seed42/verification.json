@@ -1,0 +1,42 @@
+{
+  "archive": {
+    "name": "dg09_ce_dice_seed42.zip",
+    "bytes": 1367086476,
+    "sha256": "9c4c610466f7491ac79ed76d721f5cc85bf49976a115b70bf520d9ac4aa1ddfb"
+  },
+  "completed_epochs": 20,
+  "best_epoch": 18,
+  "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+  "best_weights_sha256": "abc090259e4026a1dfcaca688c0767ad1b1e75ee65efda3876e3928b7cd5d3fc",
+  "best_config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+  "source_split": {
+    "train": 2380,
+    "validation": 595
+  },
+  "target_data_access": "none",
+  "loss": {
+    "name": "ce_dice",
+    "dice_weight": 0.5
+  },
+  "evaluation_status": "verified_acdc",
+  "epoch_hours": 8.323088531473608,
+  "training_hours": 3.341796131735278,
+  "optimizer_updates": 5959,
+  "best_source": {
+    "selection_score": 0.7095253309981314,
+    "clean": 0.7457457359841254,
+    "low_light": 0.6105056981883703,
+    "noise": 0.6724154767829554,
+    "haze": 0.7369936030650862
+  },
+  "checks": [
+    "zip_crc",
+    "gpu_smoke",
+    "notebook_source_snapshot",
+    "frozen_members",
+    "baseline_matched_config_and_pair_schedule",
+    "epoch_logs",
+    "checkpoint_hashes"
+  ],
+  "acdc_verification": "../dg09_acdc_seed42/verification.json"
+}

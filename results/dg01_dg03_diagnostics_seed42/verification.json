@@ -1,0 +1,12 @@
+{
+  "seed": 42,
+  "night_images": 106,
+  "night_confusions_verified": 318,
+  "same_gt_counts_per_image": true,
+  "source_runs_compared": 4,
+  "archive_hashes": {
+    "dg_v2_acdc_evaluation_seed42.zip": "f7a979c226becd69620ea288553b51a675d4036a6880a0e4ba688f85d34e8acd",
+    "dg02_resolution_comparison_seed42.zip": "04c53cb95ad57effdc8f08cf9e3128fb150ec31232e41f71861c0b00abf36270"
+  },
+  "model_inference_rerun": false
+}

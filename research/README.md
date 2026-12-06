@@ -2,6 +2,8 @@
 
 [Vòng DG v2](DG_V2_PLAN.md) đo tác động của tăng cường thời tiết và trọng số lớp. Hai notebook 05/06 đã hoàn tất bốn lượt, mỗi lượt 20 epoch. [Hướng dẫn chạy](../docs/DG_V2_GUIDE.md) · [Kết quả Cityscapes val nội bộ](../results/dg_v2_seed42/README.md).
 
+[Ticket cải thiện sau đánh giá ACDC](DG_IMPROVEMENT_BACKLOG.md) ghi thứ tự kiểm thử, sản phẩm bàn giao và tiêu chí đóng từng việc.
+
 Project dùng **kiến trúc đã công bố + pipeline dùng chung + so sánh có đối chứng**. Không nhận là sáng tạo ra SegFormer/DeepLab hay tái lập đầy đủ một bài DG. [Phương pháp đang cài](../docs/DG_METHOD.md) · [Việc còn lại](PROJECT_COMPLETION_PLAN.md).
 
 ## Đọc bài báo để trả lời điều gì?

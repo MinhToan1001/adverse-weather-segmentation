@@ -1,5 +1,6 @@
 """DG-v2 epoch trainer; reuse v1 models, loss, optimizer, metrics and transactions."""
 import argparse
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -14,7 +15,10 @@ import yaml
 
 from src.data.dataset import ManifestSegmentationDataset, evaluation_collate
 from src.data.augmentations.weather_v2 import WeatherStyle
-from src.experiments.dg_v2 import validate, selection, ROOT, CORRUPTIONS
+from src.data.augmentations.style_bank import StyleBank, read_style_bank
+from src.experiments.dg_v2 import (validate, selection, ROOT, CORRUPTIONS, DG04_ARM, DG05_ARM,
+    MATCHED_B2_ARMS, dg04_style_recipe, matched_initial_sha256)
+from src.data.labels import CLASS_NAMES
 from src.models.registry import build_model, load_checkpoint
 from src.training.optim import make_optimizer
 from src.training.losses import make_criterion
@@ -33,6 +37,9 @@ class V2Dataset(ManifestSegmentationDataset):
         self.corruption=corruption
         if training:
             self.source_style=WeatherStyle(original,expanded=cfg['v2']['expanded_style'])
+            if cfg['arm'] == DG04_ARM:
+                bank = read_style_bank(cfg['v2']['style_bank']['artifact'], cfg['data']['train_manifest'], self.items)
+                self.source_style = StyleBank(self.source_style, dg04_style_recipe(), bank)
         elif corruption:
             self.dev_style=WeatherStyle(original,corruption=corruption)
 
@@ -99,12 +106,16 @@ def train_epoch_run(cfg, stop_after=None, qa=False, method=None):
         if device.type=='cuda':torch.cuda.set_rng_state_all(rng['cuda'])
     else:
         model.save_pretrained(root/'initial')
-        write_json(root/'initialization.json',dict(weights_sha256=sha256_file(root/'initial/model.safetensors'),
+        initial_hash = sha256_file(root/'initial/model.safetensors')
+        if cfg['arm'] in MATCHED_B2_ARMS and not qa and initial_hash != matched_initial_sha256(cfg['arm']):
+            raise ValueError(f'Initialization differs from the audited seed 42 baseline: {initial_hash}')
+        write_json(root/'initialization.json',dict(weights_sha256=initial_hash,
             seed=seed,model=cfg['model']['name'],target_data_access='none',qa=qa))
     if method is not None:method.setup(model,cfg,device,qa=qa)
     write_json(config_path,cfg);write_json(root/'loss_provenance.json',provenance)
     for epoch in range(start,min(stop_after or settings['epochs'],settings['epochs'])):
         started=time.monotonic();before=step;fit.set_epoch(epoch);model.train();losses=[];paired_count=0;components=[]
+        crop_selected, crop_met, crop_pixels = Counter(), Counter(), Counter()
         optimizer.zero_grad(set_to_none=True)
         if device.type=='cuda':torch.cuda.reset_peak_memory_stats()
         for batch_index,batch in enumerate(loader):
@@ -122,6 +133,14 @@ def train_epoch_run(cfg, stop_after=None, qa=False, method=None):
                         batches=batches,loss=info['objective'],device=str(device),
                         allocated_gb=torch.cuda.max_memory_allocated()/1e9 if device.type=='cuda' else None)),flush=True)
             losses.append(info['objective']);paired_count+=int(paired)
+            if cfg['arm'] == DG05_ARM:
+                for label, met, pixels in zip(batch['crop_class_id'].tolist(), batch['crop_constraint_met'].tolist(),
+                                              batch['crop_class_pixels'].tolist()):
+                    if label >= 0:
+                        name = CLASS_NAMES[label]
+                        crop_selected[name] += 1
+                        crop_met[name] += int(met)
+                        crop_pixels[name] += pixels
             if (batch_index+1)%accumulation==0 or batch_index+1==batches:
                 old=scaler.get_scale();scaler.step(optimizer);scaler.update();optimizer.zero_grad(set_to_none=True)
                 if scaler.get_scale()>=old:scheduler.step();step+=1
@@ -134,6 +153,10 @@ def train_epoch_run(cfg, stop_after=None, qa=False, method=None):
             paired_batches=paired_count,global_step=step,qa=qa)
         if components:
             record['components']={k:float(np.mean([r[k] for r in components])) for k in components[0]}
+        if cfg['arm'] == DG05_ARM:
+            record['targeted_crop'] = {CLASS_NAMES[label]: {'selected': crop_selected[CLASS_NAMES[label]],
+                'met_min_pixels': crop_met[CLASS_NAMES[label]], 'selected_pixels': crop_pixels[CLASS_NAMES[label]]}
+                for label in cfg['data']['augment']['class_aware_crop']['target_class_ids']}
         usage=dict(epoch=epoch+1,optimizer_updates=step-before,epoch_seconds=time.monotonic()-started,
             train_seconds=train_seconds,device=str(device),fit_images=len(fit),dev_images=len(dev_loaders['clean'].dataset),
             peak_allocated_bytes=torch.cuda.max_memory_allocated() if device.type=='cuda' else None)

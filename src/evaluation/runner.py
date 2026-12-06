@@ -1,6 +1,7 @@
 """Native 19-class evaluation of different model families, with calibration and caches."""
 import argparse
 from collections import Counter
+from itertools import islice
 import json
 from pathlib import Path
 import time
@@ -23,7 +24,24 @@ from src.evaluation.calibration import CalibrationBins
 from src.evaluation.metrics import confusion_matrix,scores
 
 
-def evaluate(checkpoint,family,manifest,out,canvas=(512,1024),device=None,expected_counts=None,expected_split=None):
+def native_probabilities(model, batch, family, device):
+    target = batch['labels'][0]
+    result = model(pixel_values=batch['pixel_values'].to(device))
+    logits = native_logits(result, 0, batch['pixel_values'].shape[-2:], batch['fit_box'][0], target.shape, family)
+    if logits.shape != (1, 19, *target.shape) or not torch.isfinite(logits).all():
+        raise ValueError('Invalid native model output')
+    return logits.softmax(1)
+
+
+def predict_native(model, batch, family, device, *, secondary=None):
+    probability = native_probabilities(model, batch, family, device)
+    if secondary is not None:
+        probability.add_(native_probabilities(secondary, batch, family, device)).mul_(0.5)
+    return probability.max(1)
+
+
+def evaluate(checkpoint,family,manifest,out,canvas=(512,1024),device=None,expected_counts=None,expected_split=None,
+             *,warmup_samples=0,secondary_checkpoint=None):
     out=Path(out)
     if out.exists():raise ValueError('Preserve existing evaluation')
     device=device or ('cuda' if torch.cuda.is_available() else 'cpu')
@@ -33,6 +51,11 @@ def evaluate(checkpoint,family,manifest,out,canvas=(512,1024),device=None,expect
     if family not in ('segformer','deeplabv3plus'):raise ValueError('Unsupported model family')
     model=load_checkpoint(checkpoint,'deeplabv3plus_resnet50' if family=='deeplabv3plus' else None).to(device).eval()
     if model.config.num_labels!=19:raise ValueError('Need19classes')
+    secondary = None
+    if secondary_checkpoint is not None:
+        if family != 'segformer':
+            raise ValueError('This ensemble requires two SegFormer-B2 checkpoints')
+        secondary = load_checkpoint(secondary_checkpoint, 'segformer_b2').to(device).eval()
     out.mkdir(parents=True);(out/'confusions').mkdir();(out/'panels').mkdir()
     sha=sha256_file
     import shutil
@@ -43,16 +66,33 @@ def evaluate(checkpoint,family,manifest,out,canvas=(512,1024),device=None,expect
         parameters=sum(p.numel() for p in model.parameters()),
         model_implementation=f'{type(model).__module__}.{type(model).__name__}',
         torch=torch.__version__,scope='shared geometry; not upstream paper inference reproduction')
-    if str(device).startswith('cuda'):torch.cuda.reset_peak_memory_stats()
+    if secondary is not None:
+        extra = Path(secondary_checkpoint)
+        state.update(secondary_checkpoint_sha256=sha(extra/'model.safetensors'),
+                     secondary_config_sha256=sha(extra/'config.json'), ensemble='equal_native_probability_mean',
+                     parameters=state['parameters'] + sum(p.numel() for p in secondary.parameters()))
+    loader = DataLoader(ds, batch_size=1, collate_fn=evaluation_collate, num_workers=0)
+    is_cuda = str(device).startswith('cuda')
+    if warmup_samples:
+        if not 0 < warmup_samples <= len(ds):
+            raise ValueError('Warmup count must fit the evaluation manifest')
+        if is_cuda:
+            state['gpu_name'] = torch.cuda.get_device_name(device)
+            torch.cuda.synchronize(device)
+        started_warmup = time.perf_counter()
+        with torch.inference_mode():
+            for batch in islice(loader, warmup_samples):
+                predict_native(model, batch, family, device, secondary=secondary)
+        if is_cuda:
+            torch.cuda.synchronize(device)
+        state.update(warmup_samples=warmup_samples, warmup_seconds=time.perf_counter() - started_warmup)
+    if is_cuda:torch.cuda.reset_peak_memory_stats(device)
     write_json(out/'run-state.json',state)
     stats={};confusions={};seen=set();started=time.perf_counter();count=0
     with torch.inference_mode():
-        for batch in DataLoader(ds,batch_size=1,collate_fn=evaluation_collate,num_workers=0):
-            result=model(pixel_values=batch['pixel_values'].to(device))
+        for batch in loader:
             target=batch['labels'][0];domain=batch['domain'][0]
-            logits=native_logits(result,0,batch['pixel_values'].shape[-2:],batch['fit_box'][0],target.shape,family)
-            if logits.shape!=(1,19,*target.shape) or not torch.isfinite(logits).all():raise ValueError('Invalid native model output')
-            probability=logits.softmax(1);confidence,prediction=probability.max(1)
+            confidence,prediction=predict_native(model,batch,family,device,secondary=secondary)
             confidence=confidence[0].cpu().numpy();prediction=prediction[0].cpu()
             conf=confusion_matrix(prediction,target,19);np.save(out/'confusions'/f'{count:04d}.npy',conf.numpy(),allow_pickle=False)
             confusions.setdefault(domain,torch.zeros((19,19),dtype=torch.int64));confusions[domain]+=conf
@@ -86,6 +126,6 @@ def evaluate(checkpoint,family,manifest,out,canvas=(512,1024),device=None,expect
     write_json(out/'metrics.json',report)
     cache_hashes={str(p.relative_to(out)):sha(p) for p in sorted((out/'confusions').glob('*.npy'))}
     write_json(out/'run-state.json',dict(state,status='complete',n_images=count,cache_sha256=cache_hashes,metrics_sha256=sha(out/'metrics.json')))
-    del model
+    del model, secondary
     if torch.cuda.is_available():torch.cuda.empty_cache()
     return report

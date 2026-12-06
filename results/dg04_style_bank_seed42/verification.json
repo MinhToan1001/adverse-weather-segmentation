@@ -1,0 +1,37 @@
+{
+  "archive": {
+    "name": "dg04_style_bank_seed42.zip",
+    "bytes": 1369452858,
+    "sha256": "e9bf8d0918822cf297545c514914d47778231ff1400aa6f0d42afadceb471171"
+  },
+  "completed_epochs": 20,
+  "best_epoch": 18,
+  "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+  "best_weights_sha256": "755b45b5a8cfe11049496baa105a87adb188ff321572dfd87b2a7f2eac25ee70",
+  "best_config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+  "processed_source": {
+    "train": 2380,
+    "validation": 595
+  },
+  "target_data_access": "none",
+  "evaluation_status": "verified_acdc",
+  "recorded_epoch_hours": 8.375003081800555,
+  "training_hours": 3.1688308222519432,
+  "optimizer_updates": 5958,
+  "best_source": {
+    "selection_score": 0.7032077086687581,
+    "clean": 0.7415949304580904,
+    "low_light": 0.5895877166123867,
+    "noise": 0.6729394749020464,
+    "haze": 0.7319342691238443
+  },
+  "checks": [
+    "zip_crc",
+    "frozen_members",
+    "source_snapshot",
+    "epoch_logs",
+    "best_and_last_checkpoint_hashes",
+    "baseline_initialization"
+  ],
+  "acdc_verification": "../dg04_acdc_seed42/verification.json"
+}

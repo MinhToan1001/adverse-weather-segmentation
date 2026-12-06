@@ -1,0 +1,55 @@
+{
+  "archive": {
+    "name": "dg05_targeted_crop_seed42.zip",
+    "bytes": 1368531393,
+    "sha256": "7d10fd2866382227dec80a9d3d1e6874dc8080da7c86bcabdcded6a43c0c12db"
+  },
+  "completed_epochs": 20,
+  "best_epoch": 18,
+  "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+  "best_weights_sha256": "f7fa51ee5293532daff2314f3f606cd68252ccd2854e4da58e256e795f5e0fef",
+  "best_config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+  "source_split": {
+    "train": 2380,
+    "validation": 595
+  },
+  "target_data_access": "none",
+  "evaluation_status": "verified_acdc",
+  "best_source": {
+    "selection_score": 0.7028661873149993,
+    "clean": 0.739470736715007,
+    "low_light": 0.5981407246997602,
+    "noise": 0.6690809027299329,
+    "haze": 0.7315632863152819
+  },
+  "epoch_hours": 8.671082352256109,
+  "training_hours": 3.3557636422544435,
+  "optimizer_updates": 5959,
+  "crop_totals": {
+    "rider": {
+      "selected": 4096,
+      "met_min_pixels": 4096,
+      "selected_pixels": 10944996
+    },
+    "motorcycle": {
+      "selected": 2254,
+      "met_min_pixels": 2254,
+      "selected_pixels": 8801804
+    },
+    "bicycle": {
+      "selected": 8578,
+      "met_min_pixels": 8578,
+      "selected_pixels": 37456236
+    }
+  },
+  "checks": [
+    "zip_crc",
+    "frozen_members",
+    "notebook_source_snapshot",
+    "baseline_matched_config_and_pair_schedule",
+    "epoch_logs",
+    "best_and_last_checkpoint_hashes",
+    "baseline_initialization"
+  ],
+  "acdc_verification": "../dg05_acdc_seed42/verification.json"
+}

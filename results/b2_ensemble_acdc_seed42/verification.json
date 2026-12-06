@@ -1,0 +1,69 @@
+{
+  "scope": "official-acdc-val",
+  "image_size": [
+    512,
+    1024
+  ],
+  "device": "cuda",
+  "dtype": "float32",
+  "tta": false,
+  "mixture": {
+    "paired_delta": 0.5,
+    "dice": 0.5
+  },
+  "counts": {
+    "fog": 100,
+    "night": 106,
+    "rain": 100,
+    "snow": 100
+  },
+  "checkpoints": {
+    "paired_delta": {
+      "epoch": 18,
+      "checksums": {
+        "config.json": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+        "model.safetensors": "7de262d8d2cb7cdff13f8adcaddac72b608ec2b5c2d598e9b79c81595d37cea5"
+      }
+    },
+    "dice": {
+      "epoch": 18,
+      "checksums": {
+        "config.json": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+        "model.safetensors": "abc090259e4026a1dfcaca688c0767ad1b1e75ee65efda3876e3928b7cd5d3fc"
+      }
+    }
+  },
+  "manifest_sha256": "ffb212442d1d6d0eb8896001a926db58b1d135da7bbdad63343b27a93ed80966",
+  "pair_ids_sha256": "ac67e3e4b971d98eea6f617e25e076a4667d1822bfb9165a80a534d24f4718d0",
+  "baseline_metrics_sha256": "3c1d3799321a1326f8de5ab1aaaf148d35196fba1ed47ca93c6d6099591aed8e",
+  "dice_comparison_sha256": "3b74f2fe6d3e95b3c8a2d3f1e9a58c92211207a9d5ffdcd7c84459cfc0ea910c",
+  "status": "verified",
+  "quality_gates": {
+    "pass": 25,
+    "drop": 8
+  },
+  "all_measured_gates_pass": false,
+  "timing_scope": "Same GPU; includes data I/O, evaluation, cache and panels; excludes warmup.",
+  "source_archives_sha256": {
+    "ensemble": "4f8724a310c4eabdd111235a87c8310da6688f981379b8689c02b1bd70422406",
+    "baseline": "f7a979c226becd69620ea288553b51a675d4036a6880a0e4ba688f85d34e8acd",
+    "dice": "f7069de18041a8d8d0d432a425909e2af98be50e6461b072a6d1e2d97c414c0e"
+  },
+  "cached_confusion_matrices_verified": 1624,
+  "local_acdc_label_masks_verified": 406,
+  "reports_recomputed_and_matched": [
+    "summary.csv",
+    "per_class.csv",
+    "quality_gates.csv",
+    "timing.csv"
+  ],
+  "bootstrap_repetitions": 5000,
+  "bootstrap_seed": 42,
+  "bootstrap_recording_groups_by_weather": {
+    "fog": 3,
+    "night": 2,
+    "rain": 8,
+    "snow": 8
+  },
+  "bootstrap_scope": "Paired recording bootstrap stratified by weather; one training seed; exploratory ACDC validation."
+}

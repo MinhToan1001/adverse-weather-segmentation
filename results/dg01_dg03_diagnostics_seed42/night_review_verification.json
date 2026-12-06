@@ -1,0 +1,28 @@
+{
+  "ticket": "DG-01",
+  "archive": "dg01_night_review_seed42.zip",
+  "archive_sha256": "6478ccadcb890e658b413b858e7d4d883cec5dd32382a664a4a4b513235681c0",
+  "crc_verified": true,
+  "baseline_metadata_checked": true,
+  "same_reference_sample_rows": true,
+  "baseline_candidate": {
+    "epoch": 18,
+    "checksums": {
+      "config.json": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+      "model.safetensors": "f5e705c968f6cd705245f65fb05684e53fd6c9a239e891443a394889ebf56a35"
+    }
+  },
+  "device_previously_recorded": "cuda",
+  "canvas": [
+    512,
+    1024
+  ],
+  "matched_prior_cache_and_local_masks": 9,
+  "png_panels_verified": 9,
+  "role_counts": {
+    "high_missed_pixels": 5,
+    "fixed_random": 3,
+    "existing_panel": 1
+  },
+  "quantitative_source": "Archived baseline per-image confusion matrices from the previous ACDC evaluation."
+}

@@ -1,0 +1,45 @@
+{
+  "status": "gpu_smoke_pass",
+  "ticket": "DG-09",
+  "loss": {
+    "name": "ce_dice",
+    "dice_weight": 0.5
+  },
+  "seed": 42,
+  "device": "Tesla T4",
+  "torch_version": "2.11.0+cu130",
+  "initial_weights_sha256": "f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a",
+  "ignore_255_checked": true,
+  "smoke_amp_init_scale": 1024,
+  "peak_allocated_mib": 5337.90625,
+  "peak_reserved_mib": 5880.0,
+  "batches": [
+    {
+      "batch": 1,
+      "paired": true,
+      "loss": 3.653522253036499
+    },
+    {
+      "batch": 2,
+      "paired": false,
+      "loss": 3.727952003479004
+    },
+    {
+      "batch": 3,
+      "paired": true,
+      "loss": 3.6889803409576416
+    },
+    {
+      "batch": 4,
+      "paired": false,
+      "loss": 3.5721435546875,
+      "gradient_norm": 6.658133029937744
+    },
+    {
+      "batch": 5,
+      "paired": true,
+      "loss": 2.434144139289856,
+      "gradient_norm": 8.836508750915527
+    }
+  ]
+}

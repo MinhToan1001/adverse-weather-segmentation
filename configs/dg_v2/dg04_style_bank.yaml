@@ -1,0 +1,5 @@
+# Opt-in DG-04. Baseline RGB augmentation is still applied to every styled view.
+strength: 0.50
+contrast_clip: [0.75, 1.30]
+median_shift_limit: 0.12
+expected_initial_sha256: f9b5af554a725a0864e5dd8788a569655d6faab7625013f3f32ea0efb958406a

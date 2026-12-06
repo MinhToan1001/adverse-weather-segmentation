@@ -1,0 +1,21 @@
+{
+  "split": "Cityscapes DG v2 fit",
+  "images": 2380,
+  "seed": 42,
+  "fit_manifest_sha256": "0ad6aadab1712029bdcf6a5278ad1b4a7b7685a2ac38e4c94a59edf11d330786",
+  "augment": {
+    "probability": 0.5,
+    "min_pixels": 64,
+    "attempts": 10
+  },
+  "scale_range": [
+    0.5,
+    2.0
+  ],
+  "canvas": [
+    512,
+    1024
+  ],
+  "guided_trials": 1197,
+  "scope": "One matched resize/crop draw per mask. No inference or training."
+}

@@ -1,0 +1,21 @@
+{
+  "images": 2380,
+  "seed": 42,
+  "options": {
+    "probability": 0.5,
+    "min_pixels": 64,
+    "attempts": 10,
+    "target_class_ids": [
+      12,
+      17,
+      18
+    ]
+  },
+  "target_selection_counts": {
+    "motorcycle": 108,
+    "bicycle": 405,
+    "rider": 215
+  },
+  "source": "Cityscapes fit only",
+  "scope": "One fixed draw per image, same resize as baseline, no model inference."
+}

@@ -1,0 +1,4 @@
+comparison,condition,delta_pp,ci_low_pp,ci_high_pp,includes_zero
+ensemble_vs_baseline,all,0.4487590094052418,-0.0630281496995741,0.853413393931761,True
+ensemble_vs_paired_delta,all,0.17479297110603031,-0.2207098484698522,0.5880237874977938,True
+ensemble_vs_dice,all,0.6195192146371764,0.3495657324493115,0.8917727421998667,False

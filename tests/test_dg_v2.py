@@ -11,7 +11,7 @@ from safetensors.torch import save_file,load_file
 from src.data.preparation import write_manifest
 from src.data.augmentations.weather_v2 import WeatherStyle
 from src.experiments.dg_v2 import (split_cities,fit_statistics,compose,validate,selection,
-    ROOT,ARMS,GROUPS,portable_rows,verify_reference_split,verify_reference_weights,source_fingerprints,validate_source_pairs)
+    ROOT,ARMS,GROUPS,DG09_ARM,portable_rows,verify_reference_split,verify_reference_weights,source_fingerprints,validate_source_pairs)
 
 
 @pytest.fixture
@@ -59,6 +59,19 @@ def test_matrix_composition_and_no_production_qa_escape(source,arm):
     assert cfg['v2']['expanded_style']==(arm in ['weather_aug','weather_aug_class_weights'])
     changed=deepcopy(cfg);changed['v2']['pair_probability']=.9
     with pytest.raises(ValueError,match='matrix'):validate(changed,qa=True)
+
+
+def test_dg09_only_changes_the_loss_and_remains_outside_the_original_matrix(source):
+    _, fit, dev, weights = source
+    control = compose('segformer_b2', 'baseline', fit, dev, weights, fit.parent / 'run')
+    candidate = compose('segformer_b2', DG09_ARM, fit, dev, weights, fit.parent / 'run')
+    validate(candidate, qa=True)
+    assert GROUPS['dg09_ce_dice'] == (DG09_ARM,) and DG09_ARM not in GROUPS['all']
+    assert {key for key, value in control.items() if candidate[key] != value} == {'arm', 'experiment', 'loss'}
+    assert candidate['loss'] == {'name': 'ce_dice', 'dice_weight': 0.5}
+    candidate['loss']['dice_weight'] = 1.0
+    with pytest.raises(ValueError, match='frozen CE'):
+        validate(candidate, qa=True)
 
 
 def test_dev_overlap_or_target_cannot_reach_v2_trainer(source):

@@ -1,0 +1,10 @@
+frame,role,target,global_missed_pixels,gt_pixels,target_missed_pixels,recall,top_mistake,top_mistake_pixels,largest_connected_gt_region_pixels
+GOPR0356_frame_000339,high_missed_pixels,rider,1130891,5654,5464,0.03360452776795189,motorcycle,5420,5654
+GOPR0351_frame_000141,high_missed_pixels,bicycle,516611,132914,116611,0.12265826022841837,sidewalk,72321,108823
+GOPR0356_frame_000458,high_missed_pixels,motorcycle,515804,33080,33080,0.0,road,22091,33080
+GOPR0351_frame_000745,high_missed_pixels,truck,637368,9756,9756,0.0,bus,3499,9756
+GOPR0356_frame_000452,high_missed_pixels,person,876806,50231,50172,0.0011745734705659852,vegetation,14350,49753
+GOPR0356_frame_000414,fixed_random,,878351,,,,,,
+GOPR0351_frame_000071,fixed_random,,760922,,,,,,
+GOPR0351_frame_000047,fixed_random,,757183,,,,,,
+GOPR0351_frame_000033,existing_panel,,850449,,,,,,

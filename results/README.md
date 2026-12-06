@@ -9,6 +9,8 @@ paired–absolute còn chứa0 trong một seed. SHADE chưa có artifact final 
 trong bảng này. Absolute đã xuất đủ2000ảnh test; chưa có điểm máy chủ.
 [Bảng tổng hợp, biểu đồ và audit](b2_style_seed42/README.md).
 
+**Kết quả kết hợp B2:** [Paired Delta + CE + Dice](b2_ensemble_acdc_seed42/README.md) đạt 51,31% mIoU trên ACDC val406, cao hơn CE 0,45 điểm phần trăm. Xem bảng theo thời tiết, từng lớp và khoảng tin cậy trong báo cáo.
+
 ## DG v1 đã hoàn thành
 
 **Đã nghiệm thu sáu lượt đủ 20 epoch**, cập nhật ngày 24/11/2026. Cả hai model đủ baseline/aug/consistency. [Biên bản khóa sáu checkpoint](dg_cohort_seed42/README.md); **đã đánh giá đủ 12 job ngày 26/11**. [Kết quả ACDC và kiểm chứng](dg_evaluation_seed42/README.md).

@@ -1,0 +1,6 @@
+class,baseline_crops_ge64,unrestricted_crops_ge64,targeted_crops_ge64,targeted_minus_baseline_crops,baseline_pixels,targeted_pixels,selected_as_target
+rider,704,708,723,19,1852663,1960241,215
+bicycle,1207,1222,1249,42,4843210,5381738,405
+motorcycle,339,344,356,17,1134980,1343663,108
+truck,275,276,271,-4,3384389,3299918,0
+person,1711,1725,1712,1,13778647,14078230,0

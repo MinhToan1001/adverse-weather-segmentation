@@ -12,7 +12,7 @@ import yaml
 
 from src.data.preparation import convert_label_ids,create_manifest,write_manifest
 from src.data.validation import validate_manifests
-from src.experiments.dg_v2 import (PROTOCOL,ARMS,ARM_LABELS,GROUPS,ROOT,split_cities,fit_statistics,
+from src.experiments.dg_v2 import (PROTOCOL,ARMS,ARM_LABELS,GROUPS,ROOT,DG04_ARM,DG05_ARM,MATCHED_B2_ARMS,dg04_style_recipe,split_cities,fit_statistics,
     compose,validate,source_fingerprints,verify_reference_split,verify_reference_weights,portable_rows,validate_source_pairs)
 from src.experiments.run_support import snapshot_source,fits_session,committed_state
 from src.experiments.packaging import export_workspace
@@ -23,6 +23,8 @@ def prepare(city,root,model='segformer_b2',seed=42,group='all'):
     city,root=Path(city).resolve(),Path(root).resolve()
     if group not in GROUPS:raise ValueError('Unknown experiment group')
     arms=list(GROUPS[group])
+    if any(arm in MATCHED_B2_ARMS for arm in arms) and (model!='segformer_b2' or seed!=42):
+        raise ValueError('This group is matched to the verified B2 baseline at seed 42')
     policy=yaml.safe_load((ROOT/'configs/dg_v2/development.yaml').read_text())
     if (policy['protocol']!=PROTOCOL or policy['arms']!=list(ARMS) or policy['epochs']!=20
         or policy['dev_fraction']!=.2 or policy['split_seed']!=42 or policy['pair_probability']!=.5
@@ -67,11 +69,20 @@ def prepare(city,root,model='segformer_b2',seed=42,group='all'):
     write_json(data/'split.json',dict(fit_images=len(fit),dev_images=len(dev),fit_cities=sorted({Path(r['image']).parent.name for r in fit}),
         dev_cities=sorted({Path(r['image']).parent.name for r in dev}),seed=policy['split_seed'],target_data_access='none',group='city',requested_dev_fraction=.2))
     preview(data,fit)
+    bank_path=None
+    if DG04_ARM in arms:
+        from src.data.augmentations.style_bank import build_style_bank
+        bank=build_style_bank(fit_path);bank_path=data/'dg04_style_bank.json'
+        write_json(bank_path,bank)
+        style_bank_preview(data,fit,bank)
     for arm in arms:
         job=root/'jobs'/arm;job.mkdir(parents=True)
-        cfg=compose(model,arm,fit_path,dev_path,data/'class_weights.json',job/'run',seed)
+        cfg=compose(model,arm,fit_path,dev_path,data/'class_weights.json',job/'run',seed,style_bank=bank_path)
         validate(cfg)
         (job/'train.yaml').write_text(yaml.safe_dump(cfg,sort_keys=False),encoding='utf-8')
+        if arm == DG05_ARM:
+            from scripts.preview_dg05_crop import preview_targeted_crop
+            preview_targeted_crop(cfg, data)
     frozen={str(p.relative_to(root)).replace(chr(92),'/'):sha256_file(p) for folder in [data,root/'jobs'] for p in sorted(folder.rglob('*')) if p.is_file()}
     plan=dict(identity,schema='automatic_dg_v2_development_suite',epochs=20,
         portable_manifests={name:sha256_file(data/f'{name}_portable.csv') for name in ['fit','dev']},
@@ -137,6 +148,37 @@ def report(root):
     return result
 
 
+def style_bank_preview(data,fit,bank):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from PIL import Image
+    from src.data.augmentations.source_style import SourceStyle
+    from src.data.augmentations.style_bank import StyleBank
+    from src.data.preparation import resolve_data_path
+
+    options=yaml.safe_load((ROOT/'configs/dg/paired_source.yaml').read_text())['source_style']
+    original=SourceStyle(options)
+    style=StyleBank(original,dg04_style_recipe(),bank)
+    fig,axes=plt.subplots(3,4,figsize=(13,6),layout='constrained')
+    pairs=[]
+    for index,panels in zip((0,len(fit)//3,2*len(fit)//3),axes):
+        donor=style.donor_index(42,0,index)
+        photos=[]
+        for i in (index,donor):
+            with Image.open(resolve_data_path(fit[i]['image'])) as input_image:
+                photo=input_image.convert('RGB');photo.thumbnail((512,256));photos.append(photo)
+        picture,reference=photos
+        styled=style.apply(picture,42,0,index)
+        pairs.append(dict(source=bank['entries'][index]['image'],donor=bank['entries'][donor]['image']))
+        for ax,rgb,title in zip(panels,(picture,original.apply(picture,42,0,index),reference,styled),
+                               ('Cityscapes fit','RGB baseline','Nguồn phong cách','RGB baseline + DG-04')):
+            ax.imshow(rgb);ax.set_title(title);ax.axis('off')
+    fig.savefig(data/'dg04_style_preview.png',dpi=125)
+    plt.close(fig)
+    write_json(data/'dg04_preview_pairs.json',pairs)
+
+
 def plot_history(root,histories):
     """Plot committed epochs only; dev curves are not target accuracy results."""
     import matplotlib
@@ -191,6 +233,6 @@ if __name__=='__main__':
     for n in ['city','root','archive']:p.add_argument('--'+n,required=True)
     p.add_argument('--model',default='segformer_b2',choices=['segformer_b2','deeplabv3plus_resnet50'])
     p.add_argument('--seed',type=int,default=42);p.add_argument('--session-hours',type=float,default=10.)
-    p.add_argument('--group',choices=list(GROUPS),default='all',help='Two parallel pairs, or all four locally')
+    p.add_argument('--group',choices=list(GROUPS),default='all',help='DG v2 pairs or an individual follow-up arm')
     p.add_argument('--prepare-only',action='store_true');a=p.parse_args()
     run(a.city,a.root,a.archive,a.model,a.seed,a.session_hours,a.prepare_only,a.group)

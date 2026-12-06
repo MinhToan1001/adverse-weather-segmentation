@@ -62,20 +62,20 @@ def stage_checkpoints(inputs, out, audit):
     return candidates
 
 
-def verify_evaluation(path, candidate, manifest_sha, device):
+def verify_evaluation(path, candidate, manifest_sha, device, *, canvas=CANVAS, expected_counts=WEATHER_COUNTS):
     state = read_json(path / 'run-state.json')
     metrics = path / 'metrics.json'
     expected = {
         'status': 'complete', 'family': 'segformer', 'manifest_sha256': manifest_sha,
         'checkpoint_sha256': candidate['checksums']['model.safetensors'],
-        'config_sha256': candidate['checksums']['config.json'], 'n_images': sum(WEATHER_COUNTS.values()),
-        'image_size': list(CANVAS), 'tta': False, 'dtype': 'float32', 'device': device,
+        'config_sha256': candidate['checksums']['config.json'], 'n_images': sum(expected_counts.values()),
+        'image_size': list(canvas), 'tta': False, 'dtype': 'float32', 'device': device,
     }
     if any(state.get(key) != value for key, value in expected.items()) or sha256_file(metrics) != state['metrics_sha256']:
         raise ValueError(f'Evaluation provenance mismatch: {path}')
     report = read_json(metrics)
-    if {domain: values['n_images'] for domain, values in report['by_domain'].items()} != WEATHER_COUNTS:
-        raise ValueError(f'Wrong ACDC domain counts: {path}')
+    if {domain: values['n_images'] for domain, values in report['by_domain'].items()} != expected_counts:
+        raise ValueError(f'Wrong evaluation domain counts: {path}')
     if len(report['per_class_iou']) != 19 or len(state['cache_sha256']) != expected['n_images']:
         raise ValueError(f'Incomplete evaluation metrics or confusion matrices: {path}')
     recorded = {name.replace('\\', '/'): digest for name, digest in state['cache_sha256'].items()}
