@@ -92,9 +92,13 @@ def test_film_statistics_are_finite_on_single_pixel_and_checkpoint_is_strict(tmp
     from safetensors.torch import load_file,save_file
     state={k:v.clone() for k,v in load_file(str(tmp_path/'model.safetensors')).items()}
     state.pop('condition_head.weight')
-    save_file(state,str(tmp_path/'model.safetensors'))
+    # Keep the original checkpoint intact while Windows holds read mappings.
+    incomplete = tmp_path / 'incomplete'
+    incomplete.mkdir()
+    (incomplete/'config.json').write_bytes((tmp_path/'config.json').read_bytes())
+    save_file(state, str(incomplete/'model.safetensors'))
     with pytest.raises(ValueError,match='loading mismatch'):
-        load_checkpoint(tmp_path,'weatherseg_b0')
+        load_checkpoint(incomplete,'weatherseg_b0')
 
 
 def test_registry_initialization_matches_plain_b0_and_new_parameters_use_head_lr():
