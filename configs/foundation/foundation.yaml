@@ -1,0 +1,39 @@
+# Foundation-model DG track (src/foundation). Same source data contract as DG v2:
+# Cityscapes train split by city into fit2380/dev595 (configs/dg_v2/splits), the same
+# baseline RGB paired augmentation and the same checkpoint-selection score.
+# Values below are a declared starting recipe, not tuned on any target data.
+protocol: cityscapes_groupdev_foundation_v1
+seed: 42
+epochs: 20
+target_data_access: none
+arms:
+  dinov2_frozen: {backbone: dinov2_vitb14, adapter: none, text_styles: false}
+  dinov2_rein: {backbone: dinov2_vitb14, adapter: rein, text_styles: false}
+  clip_rein: {backbone: clip_vitb16, adapter: rein, text_styles: false}
+  clip_rein_text: {backbone: clip_vitb16, adapter: rein, text_styles: true}
+groups:
+  dinov2: [dinov2_frozen, dinov2_rein]
+  clip: [clip_rein, clip_rein_text]
+train:
+  epochs: 20
+  batch_size: 2
+  gradient_accumulation_steps: 4
+  drop_last: true
+  num_workers: 2
+  lr: 0.0001             # Rein tokens/MLPs (Rein paper uses AdamW 1e-4)
+  head_lr_multiplier: 5.0 # New head: 5e-4
+  weight_decay: 0.05
+  poly_power: 1.0
+  warmup_steps: 100
+  amp: true
+  max_steps: null
+  dev_eval_every: 2       # Dev passes cost more than training; also always at the final epoch
+text_styles:
+  prompts: [driving at night, driving in fog, driving in rain, driving in snow]
+  layer: 3                # AdaIN after this CLIP layer (1-based); low-level, as in PØDA
+  probability: 0.5        # Per-sample chance of a text style during training
+  images_per_prompt: 64
+  batch_size: 8
+  steps: 100
+  lr: 0.05
+  image_size: [256, 512]
