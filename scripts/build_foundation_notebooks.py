@@ -21,10 +21,37 @@ CITYSCAPES_ROOT = None              # Thư mục chứa leftImg8bit/train và gt
 RESUME_INPUT = None                 # Lượt đầu: None. Chạy tiếp: Path('...') tới ZIP kết quả CÙNG NHÓM
 """
 
+RESTORE = '''
+import hashlib, zipfile
+CODE_MARKERS = ('scripts/run_foundation_suite.py', 'src/foundation/model.py', 'configs/foundation/foundation.yaml')
+SPLIT_FILES = ('configs/dg_v2/splits/fit.csv', 'configs/dg_v2/splits/dev.csv')
+MARKERS = CODE_MARKERS + SPLIT_FILES
+
+def restore_resume_source(snapshot, code, repo):
+    """Resume: code from the result's frozen source.zip; the two reference split CSVs (not in that
+    snapshot, which keeps only .py/.yaml/.json) from the attached code input, checked by SHA-256."""
+    global MARKERS
+    saved, MARKERS = MARKERS, CODE_MARKERS
+    try:
+        copy_source(snapshot, repo)
+    finally:
+        MARKERS = saved
+    code = Path(code)
+    for name in SPLIT_FILES:
+        if (Path(repo)/name).is_file():
+            data = (Path(repo)/name).read_bytes()
+        elif code.is_dir():
+            data = (code/name).read_bytes()
+        else:
+            with zipfile.ZipFile(code) as z: data = z.read(name)
+        if hashlib.sha256(data).hexdigest() != SPLIT_SHA256[name]:
+            raise ValueError('Reference split differs from the frozen DG-v2 split: ' + name)
+        (Path(repo)/name).parent.mkdir(parents=True, exist_ok=True)
+        (Path(repo)/name).write_bytes(data)
+'''
+
 SETUP = '''
 import os, sys, time, json, shutil, subprocess
-MARKERS = ('scripts/run_foundation_suite.py', 'src/foundation/model.py', 'configs/foundation/foundation.yaml',
-    'configs/dg_v2/splits/fit.csv', 'configs/dg_v2/splits/dev.csv')
 if not globals().get('_FOUNDATION_BOOTSTRAP_DONE'): STARTED = time.monotonic()
 BASE = Path('/kaggle/working')
 WORK = BASE/f'foundation_{GROUP}_seed42'
@@ -48,7 +75,8 @@ else:
             shutil.copytree(found[0], WORK)
         plan = json.loads((WORK/'suite_plan.json').read_text())
         assert plan['protocol'] == 'cityscapes_groupdev_foundation_v1' and plan['group'] == GROUP, 'Sai nhóm kết quả'
-        copy_source(WORK/'source.zip' if (WORK/'source.zip').exists() else WORK/'source', REPO)
+        restore_resume_source(WORK/'source.zip' if (WORK/'source.zip').exists() else WORK/'source',
+            resolve_source(CODE_INPUT, Path('/kaggle/input')), REPO)
         import hashlib
         assert all(hashlib.sha256((REPO/n).read_bytes()).hexdigest() == h for n, h in plan['source_hashes'].items()), 'Source changed'
         if CITYSCAPES_ROOT is not None:
@@ -129,12 +157,19 @@ def intro(group, title, sequence):
         'Gần cửa sổ 10 giờ tự dừng; tải ZIP rồi chạy tiếp với RESUME_INPUT.' + extra).replace('\\n', '\n')
 
 
+def restore_code():
+    import hashlib
+    hashes = {n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest()
+              for n in ('configs/dg_v2/splits/fit.csv', 'configs/dg_v2/splits/dev.csv')}
+    return f'\nSPLIT_SHA256 = {hashes!r}' + RESTORE
+
+
 def build():
     bootstrap = (ROOT/'scripts/kaggle_bootstrap.py').read_text(encoding='utf-8')
     paths = []
     for group, (name, title, sequence) in NOTEBOOKS.items():
         parts = [('markdown', intro(group, title, sequence)), ('code', SETTINGS),
-            ('code', f'GROUP = {group!r}\n' + bootstrap + SETUP), ('code', INSTALL),
+            ('code', f'GROUP = {group!r}\n' + bootstrap + restore_code() + SETUP), ('code', INSTALL),
             ('markdown', '## 1. Kiểm input và chuẩn bị split\nChỉ đọc Cityscapes train; không đọc official val/test hay ACDC.'),
             ('code', PREPARE),
             ('markdown', '## 2. Đo nhanh 1 batch trên GPU\nNếu báo hết bộ nhớ, dừng lại và gửi log; không tự giảm cấu hình.'),

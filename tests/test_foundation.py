@@ -228,3 +228,36 @@ def test_kaggle_notebooks_are_current_and_bundle_has_markers(tmp_path, monkeypat
     names = set(zipfile.ZipFile(tmp_path/'code.zip').namelist())
     assert {'scripts/run_foundation_suite.py', 'src/foundation/model.py', 'configs/foundation/foundation.yaml',
             'configs/dg_v2/splits/fit.csv', 'configs/dg_v2/splits/dev.csv'} <= names
+
+
+@pytest.mark.parametrize('extracted', [False, True])
+def test_notebook_resume_restores_frozen_source_plus_reference_splits(tmp_path, extracted):
+    """Regression: a result's source.zip has only .py/.yaml/.json, so resume failed with
+    'Stale or missing suite code'. The notebook must add the hash-checked split CSVs."""
+    import zipfile
+    from pathlib import Path
+    from scripts import build_foundation_notebooks as builder
+    from src.experiments.run_support import fingerprints, snapshot_source
+    snapshot = tmp_path/'source.zip'
+    snapshot_source(snapshot, fingerprints())  # Exactly what run_foundation_suite stores
+    assert 'configs/dg_v2/splits/fit.csv' not in zipfile.ZipFile(snapshot).namelist()
+    bundle = tmp_path/'code.zip'
+    with zipfile.ZipFile(bundle, 'w') as z:
+        for name in ('scripts/run_foundation_suite.py', 'src/foundation/model.py', 'configs/foundation/foundation.yaml',
+                     'configs/dg_v2/splits/fit.csv', 'configs/dg_v2/splits/dev.csv'):
+            z.write(name, name)
+    code = bundle
+    if extracted:  # Kaggle usually unzips uploaded datasets
+        code = tmp_path/'code'; zipfile.ZipFile(bundle).extractall(code)
+    namespace = {}
+    exec(Path('scripts/kaggle_bootstrap.py').read_text() + builder.restore_code(), namespace)
+    with pytest.raises(ValueError, match='Stale'):  # The original failure
+        namespace['copy_source'](snapshot, tmp_path/'old_repo')
+    repo = tmp_path/'repo'
+    namespace['restore_resume_source'](snapshot, code, repo)
+    for name in ('configs/dg_v2/splits/fit.csv', 'configs/dg_v2/splits/dev.csv', 'src/foundation/train.py'):
+        assert (repo/name).read_bytes() == Path(name).read_bytes()
+    assert namespace['MARKERS'][-1] == 'configs/dg_v2/splits/dev.csv'  # Fresh-run check unchanged
+    namespace['SPLIT_SHA256']['configs/dg_v2/splits/dev.csv'] = 'other'
+    with pytest.raises(ValueError, match='Reference split'):
+        namespace['restore_resume_source'](snapshot, code, tmp_path/'repo2')
