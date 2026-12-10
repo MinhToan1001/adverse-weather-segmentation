@@ -1,0 +1,125 @@
+{
+  "protocol": "cityscapes_groupdev_foundation_v1",
+  "group": "dinov2",
+  "seed": 42,
+  "status": "ALL_RUNS_VERIFIED",
+  "failures": [],
+  "archive": {
+    "file": "foundation_dinov2_seed42.zip",
+    "bytes": 347536031,
+    "sha256": "bc876f88ef4fccf2f62b24c9ae4f37962730b2551a15ddeb249158c6f017d35d",
+    "entries": 3119,
+    "crc_verified": true,
+    "source_files_verified": 86,
+    "frozen_files_verified": 4,
+    "source_files_changed_in_repo_since": [
+      "scripts/build_foundation_notebooks.py"
+    ],
+    "converted_masks": 2975,
+    "fit_images": 2380,
+    "dev_images": 595,
+    "status": "suite_complete"
+  },
+  "selection": "0.5 clean-dev + 0.5 mean fixed corruption-dev, on dev_eval_every epochs + final",
+  "target_data_access": "none",
+  "runs": {
+    "dinov2_frozen": {
+      "arm": "dinov2_frozen",
+      "status": "VERIFIED_COMPLETE",
+      "epochs": 20,
+      "best_epoch": 20,
+      "best_selection_score": 0.7457271261591434,
+      "best_dev": {
+        "clean": 0.7694166449902973,
+        "low_light": 0.6764701588015288,
+        "noise": 0.7233620172083113,
+        "haze": 0.7662806459741278
+      },
+      "last_selection_score": 0.7457271261591434,
+      "dev_epochs": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ],
+      "backbone": "dinov2_vitb14",
+      "backbone_revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+      "backbone_sha256": "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841",
+      "parameters": {
+        "total": 89021715,
+        "trainable": 2441235,
+        "rein": 0,
+        "head": 2441235
+      },
+      "adapter": "none",
+      "text_styles": false,
+      "initial_weights_sha256": "d6568bdd37744265e12155cb7b06ec3a247287316ff7ae19025ce5cec49f2b91",
+      "best_weights_sha256": "8d56e1224762df2be811f0ce10633f2fbdd424d35b70948bac50adf21ec6d9e4",
+      "last_weights_sha256": "8d56e1224762df2be811f0ce10633f2fbdd424d35b70948bac50adf21ec6d9e4",
+      "global_step": 5960,
+      "optimizer_updates": 5960,
+      "recorded_epoch_hours": 6.4028759717691655,
+      "recorded_train_hours": 2.4760153383683328,
+      "peak_allocated_gib": 1.6085810661315918,
+      "loss_provenance": {
+        "name": "ce",
+        "class_weights_sha256": null
+      }
+    },
+    "dinov2_rein": {
+      "arm": "dinov2_rein",
+      "status": "VERIFIED_COMPLETE",
+      "epochs": 20,
+      "best_epoch": 20,
+      "best_selection_score": 0.7580922606484853,
+      "best_dev": {
+        "clean": 0.7799610896097305,
+        "low_light": 0.6961501925636103,
+        "noise": 0.7354856024635156,
+        "haze": 0.7770345000345946
+      },
+      "last_selection_score": 0.7580922606484853,
+      "dev_epochs": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ],
+      "backbone": "dinov2_vitb14",
+      "backbone_revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+      "backbone_sha256": "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841",
+      "parameters": {
+        "total": 90369567,
+        "trainable": 3789087,
+        "rein": 1347852,
+        "head": 2441235
+      },
+      "adapter": "rein",
+      "text_styles": false,
+      "initial_weights_sha256": "f89ff5a87cc4e421ffa1cb8fbe226560a4365fed14b67fe2e5582bf35580cad9",
+      "best_weights_sha256": "c2a61a11959f8c6b05d1127b2e5e98741c914f9cc1fd3674d46fef5476ae61db",
+      "last_weights_sha256": "c2a61a11959f8c6b05d1127b2e5e98741c914f9cc1fd3674d46fef5476ae61db",
+      "global_step": 5958,
+      "optimizer_updates": 5958,
+      "recorded_epoch_hours": 8.593997301834724,
+      "recorded_train_hours": 4.823218692000279,
+      "peak_allocated_gib": 3.146664619445801,
+      "loss_provenance": {
+        "name": "ce",
+        "class_weights_sha256": null
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Trạng thái kết quả và bằng chứng
 
+**Foundation DINOv2 (10/12/2026):** đã xác minh hai lượt 20 epoch; Rein đạt điểm chọn 75,81% so với 70,57% của B2 DG v2 baseline. [Kết quả và kiểm chứng](foundation_dinov2_seed42/README.md). Nhóm CLIP đang chạy.
+
 **Hiện phát triển B2 DG v2:** [hai nhóm notebook05/06](../docs/DG_V2_GUIDE.md), đã xác minh đủ bốn lượt 20 epoch. [Điểm val nội bộ và đối chứng](dg_v2_seed42/README.md). [Bằng chứng triển khai](dg_v2_implementation/README.md). Bảng dưới là DG v1 đã hoàn tất.
 
 ## DG v1 đã hoàn thành
