@@ -8,7 +8,7 @@ git pull --ff-only origin main
 python -m scripts.build_gpu_notebooks
 ```
 
-Chạy tại gốc repo. ZIP code được ghi vào `outputs/kaggle/`. Dùng `--track research`, `--track b2-style` hoặc `--track foundation` để tạo riêng một hướng.
+Chạy tại gốc repo. ZIP code được ghi vào `outputs/kaggle/`. Dùng `--track research`, `--track b2-style`, `--track foundation` hoặc `--track semshade` để tạo riêng một hướng.
 
 | Hướng | Train GPU | Chấm số còn thiếu |
 | --- | --- | --- |
