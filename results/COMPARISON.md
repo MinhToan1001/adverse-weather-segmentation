@@ -4,13 +4,13 @@
 
 Các cột mIoU và điểm chọn dùng đơn vị **%**. Ô trống là chưa có số đo xác minh, hoặc chỉ số không áp dụng cho lượt đó. Các số được làm tròn đến hai chữ số, còn độ chính xác gốc nằm trong bằng chứng liên kết. Seed 42 cho các lượt DG trong bảng. Chưa có mIoU từ máy chủ **ACDC test**.
 
-**Hệ quy chiếu cho kết luận chính là nhóm DG nghiên cứu (S0–S3).** Giữ chung trainer, cấu hình nền, số epoch, split, cách chọn checkpoint và cách chấm. So sánh các backbone ở cùng một chiến thuật. Đo đóng góp của chiến thuật bằng cách so với S0 trên chính backbone đó. Hiện có SegNeXt-B S0–S2, các ô còn lại trong ma trận chờ số đo cùng quy trình.
+**Hệ quy chiếu cho kết luận chính là SegNeXt-B và SegFormer-B2 trong nhóm DG nghiên cứu (S0–S3).** Giữ chung trainer, cấu hình nền, số epoch, split, cách chọn checkpoint và cách chấm. Hiện có SegNeXt-B S0–S2. Còn thiếu SegNeXt-B S3 và B2 S0–S3. S0 là mốc để đo đóng góp của chiến thuật trên từng backbone. DeepLab là đối chứng tùy chọn.
 
 Các dòng DG v1, DG v2, B2 Style, Foundation và lịch sử ghi lại bằng chứng của các phép thử trước. Nếu đưa một backbone hoặc chiến thuật từ những nhóm này vào kết luận chính, cần có lượt đối chứng tương ứng trong hệ quy chiếu S0–S3. ACDC val406 gồm 100 ảnh sương mù, 106 ảnh ban đêm, 100 ảnh mưa và 100 ảnh tuyết. Điểm toàn tập tính từ pixel gộp theo lớp. Nhóm đã xem ACDC validation trong quá trình phát triển. Các mức chênh nhỏ của một seed cần thêm kiểm chứng trước khi kết luận.
 
-- **DG nghiên cứu (S0–S3)** dùng chung [vòng train](../src/training/train.py) và [cấu hình chiến thuật](../configs/dg/research.yaml) cho SegNeXt-B, B2 và DeepLab. Train Cityscapes 2.975, chọn best theo mIoU Cityscapes val500 và chấm ACDC sau khi khóa best. S0 đã có augmentation và CE + Dice. **DG v1** và **B0 K1/K2** cũng gọi `train.py` với phiên bản và recipe riêng, nên cùng số ảnh chưa đủ để ghép thành một bộ đối chứng.
+- **DG nghiên cứu (S0–S3)** dùng chung [vòng train](../src/training/train.py) và [cấu hình chiến thuật](../configs/dg/research.yaml). Train Cityscapes 2.975, chọn best theo mIoU Cityscapes val500 và chấm ACDC sau khi khóa best. S0 đã có augmentation và CE + Dice. **DG v1** và **B0 K1/K2** giữ số liệu lịch sử ở recipe riêng.
 - **DG v2 và B2 Style** dùng vòng [train DG v2](../src/training/dg_v2.py). B2 Style thêm nhánh xử lý phong cách vào trainer này trên `main`. Cả hai học 2.380 ảnh, chọn best trên 595 ảnh nội bộ theo 50% mIoU ảnh sạch và 50% trung bình ba biến thể tổng hợp. City val500 ở B2 Style là phép chấm bổ sung. DG-02 dùng lại checkpoint baseline và đổi kích thước suy luận. Gộp dự đoán dùng hai checkpoint đã khóa.
-- **Foundation** dùng [vòng train riêng](../src/foundation/train.py) dành cho backbone đóng băng và adapter Rein. Workflow chia cùng 2.380/595 ảnh và dùng cùng công thức điểm best với DG v2. Optimizer có cấu hình riêng và validation chạy mỗi hai epoch. Điểm Foundation hiện là kết quả nội bộ.
+- **Foundation** dùng [vòng train riêng](../src/foundation/train.py) dành cho backbone đóng băng và adapter Rein. Workflow chia cùng 2.380/595 ảnh và dùng cùng công thức điểm best với DG v2. Optimizer có cấu hình riêng và validation chạy mỗi hai epoch. Điểm xác minh hiện là kết quả nội bộ. [Notebook bổ sung Cityscapes val500 và ACDC val406](../notebooks/foundation/eval_foundation_val.ipynb)
 - **Lịch sử nội bộ / Checkpoint công bố** dùng Cityscapes monitor188 và ACDC dev402. Các nhánh replay có học ảnh và nhãn ACDC. **B0 thăm dò / B0 có học ACDC** giữ điểm val chính thức của các phép thử cũ, với quyền dùng nhãn ghi ngay trên từng dòng.
 
 | Nhóm thí nghiệm | Mô hình | Chiến thuật | Epoch best | City val500 | City nội bộ | Điểm chọn tổng hợp | ACDC val406 | Sương | Đêm | Mưa | Tuyết | ACDC nội bộ 402 | Nguồn |
@@ -23,10 +23,10 @@ Các dòng DG v1, DG v2, B2 Style, Foundation và lịch sử ghi lại bằng c
 | DG nghiên cứu | SegFormer-B2 | S1 · Căn chỉnh hiệp phương sai |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/segformer_b2/s1.ipynb) |
 | DG nghiên cứu | SegFormer-B2 | S2 · Tương phản theo lớp |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/segformer_b2/s2.ipynb) |
 | DG nghiên cứu | SegFormer-B2 | S3 · Kết hợp S1 + S2 |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/segformer_b2/s3.ipynb) |
-| DG nghiên cứu | DeepLabV3+ (R50) | S0 · Augmentation + CE–Dice |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s0.ipynb) |
-| DG nghiên cứu | DeepLabV3+ (R50) | S1 · Căn chỉnh hiệp phương sai |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s1.ipynb) |
-| DG nghiên cứu | DeepLabV3+ (R50) | S2 · Tương phản theo lớp |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s2.ipynb) |
-| DG nghiên cứu | DeepLabV3+ (R50) | S3 · Kết hợp S1 + S2 |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s3.ipynb) |
+| DG tùy chọn | DeepLabV3+ (R50) | S0 · Augmentation + CE–Dice |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s0.ipynb) |
+| DG tùy chọn | DeepLabV3+ (R50) | S1 · Căn chỉnh hiệp phương sai |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s1.ipynb) |
+| DG tùy chọn | DeepLabV3+ (R50) | S2 · Tương phản theo lớp |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s2.ipynb) |
+| DG tùy chọn | DeepLabV3+ (R50) | S3 · Kết hợp S1 + S2 |  |  |  |  |  |  |  |  |  |  | [Notebook](../notebooks/dg_research/deeplabv3plus_resnet50/s3.ipynb) |
 | DG v2 | SegFormer-B2 | baseline | 18 |  | 74,05 | 70,57 | 50,86 | 67,18 | 27,10 | 55,62 | 51,64 |  | [Train](dg_v2_seed42/summary.csv) · [ACDC](dg_v2_acdc_seed42/summary.csv) |
 | DG v2 | SegFormer-B2 | class_weights | 20 |  | 73,71 | 70,23 | 50,42 | 67,43 | 27,08 | 52,99 | 51,34 |  | [Train](dg_v2_seed42/summary.csv) · [ACDC](dg_v2_acdc_seed42/summary.csv) |
 | DG v2 | SegFormer-B2 | weather_aug | 18 |  | 73,99 | 70,93 | 49,51 | 66,47 | 26,57 | 54,56 | 49,71 |  | [Train](dg_v2_seed42/summary.csv) · [ACDC](dg_v2_acdc_seed42/summary.csv) |

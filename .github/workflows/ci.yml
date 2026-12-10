@@ -21,7 +21,7 @@ jobs:
       - run: pip install torch==2.10.0 torchvision==0.25.0 --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
-      - run: python -m scripts.build_kaggle_notebooks
+      - run: python -m scripts.build_gpu_notebooks
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

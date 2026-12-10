@@ -6,7 +6,7 @@ Project nhận một ảnh đường phố và dự đoán một trong 19 lớp 
 
 **[Mở bảng kết quả chung](results/COMPARISON.md)** · [Bằng chứng theo đợt](results/README.md) · [Chọn notebook Kaggle](notebooks/README.md)
 
-**So sánh chính của báo cáo** dùng ma trận [S0–S3](notebooks/dg_research/README.md), chung trainer, Cityscapes train 2.975 ảnh, Cityscapes val500 để chọn best và ACDC val406 để chấm. Các nhóm thí nghiệm đã thực hiện trước đó có bằng chứng riêng trong bảng để truy vết.
+**So sánh chính của báo cáo** dùng [SegNeXt-B và SegFormer-B2 với S0–S3](notebooks/dg_research/README.md), chung trainer, Cityscapes train 2.975 ảnh, Cityscapes val500 để chọn best và ACDC val406 để chấm. S0 là đối chứng để đo đóng góp của S1, S2 và S3. DeepLab là đối chứng tùy chọn. DG v1 giữ dưới dạng kết quả và công cụ tái lập lịch sử.
 
 ## Thành viên mới bắt đầu từ đâu?
 
@@ -43,7 +43,7 @@ Dữ liệu gốc, weights, optimizer và ZIP huấn luyện nằm ngoài phần
 
 ## Chạy lại
 
-**Kaggle.** Dùng GPU, Cityscapes, ACDC và code ZIP tương ứng với notebook. [Cách tạo ZIP, chọn input và resume](notebooks/dg_research/README.md)
+**Kaggle.** Sau khi pull `main`, chạy `python -m scripts.build_gpu_notebooks` từ gốc repo để sinh các notebook và code ZIP. Chọn hướng, input và lượt còn thiếu tại [mục lục GPU](notebooks/README.md).
 
 **Demo local.** Chạy `npm start` sau khi chuẩn bị Python và weights theo [hướng dẫn demo](web/README.md). Demo dùng checkpoint B2 lịch sử trên CPU.
 

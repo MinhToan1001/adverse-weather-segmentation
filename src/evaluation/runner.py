@@ -49,8 +49,14 @@ def evaluate(checkpoint,family,manifest,out,canvas=(512,1024),device=None,expect
     if expected_counts and Counter(r['domain'] for r in ds.items)!=expected_counts:raise ValueError('Incomplete evaluation split')
     if expected_split and any(r['split']!=expected_split for r in ds.items):raise ValueError('Wrong evaluation split')
     checkpoint_names = {'segformer': None, 'deeplabv3plus': 'deeplabv3plus_resnet50', 'segnext': 'segnext_b'}
-    if family not in checkpoint_names:raise ValueError('Unsupported model family')
-    model=load_checkpoint(checkpoint, checkpoint_names[family]).to(device).eval()
+    if family == 'foundation':
+        from src.foundation.model import FoundationSegmenter
+        model = FoundationSegmenter.from_pretrained(checkpoint)
+    elif family in checkpoint_names:
+        model = load_checkpoint(checkpoint, checkpoint_names[family])
+    else:
+        raise ValueError('Unsupported model family')
+    model = model.to(device).eval()
     if model.config.num_labels!=19:raise ValueError('Need19classes')
     secondary = None
     if secondary_checkpoint is not None:

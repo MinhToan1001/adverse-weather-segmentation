@@ -121,6 +121,61 @@ def test_policy_groups_cover_the_four_arms():
     assert rules['target_data_access'] == 'none'
 
 
+def test_foundation_eval_selects_only_completed_best_from_zip(tmp_path):
+    from zipfile import ZipFile
+    from scripts.evaluate_foundation import candidates
+    from src.foundation.experiment import PROTOCOL
+
+    bundle = tmp_path / 'foundation_dinov2_seed42.zip'
+    arms = ['dinov2_frozen', 'dinov2_rein']
+    with ZipFile(bundle, 'w') as result:
+        result.writestr('suite_plan.json', json.dumps(dict(protocol=PROTOCOL, group='dinov2', arms=arms,
+                                                         seed=42, epochs=20, target_data_access='none')))
+        result.writestr('suite_status.json', json.dumps(dict(protocol=PROTOCOL, group='dinov2',
+            target_data_access='none', jobs=[dict(arm=arms[0], epochs=20, best_epoch=18),
+                                              dict(arm=arms[1], epochs=4, best_epoch=4)])))
+        run = 'jobs/dinov2_frozen/run/'
+        result.writestr(run + 'history.jsonl', '\n'.join(json.dumps(dict(epoch=epoch,
+            selection_score=.8 if epoch == 18 else .7 if epoch % 2 == 0 else None)) for epoch in range(1, 21)))
+        result.writestr(run + 'best/checkpoint.json', json.dumps(dict(epoch=18, best_epoch=18,
+                                                                     files={'config.json': 'config', 'model.safetensors': 'model'})))
+        result.writestr(run + 'last/checkpoint.json', json.dumps(dict(epoch=20, best_epoch=18)))
+        result.writestr(run + 'best/config.json', json.dumps(default_config(
+            'dinov2_vitb14', 'none', backbone_revision='pinned', backbone_sha256='verified')))
+    seed, checked = candidates(bundle)
+    assert seed == 42 and list(checked) == [arms[0]]
+    assert checked[arms[0]]['best_epoch'] == 18
+    with pytest.raises(ValueError, match='has not finished'):
+        candidates(bundle, arms[1])
+    with pytest.raises(ValueError, match='does not belong'):
+        candidates(bundle, 'clip_rein')
+
+
+def test_shared_evaluator_scores_foundation_checkpoint_at_native_size(tmp_path):
+    from pathlib import Path
+    from shutil import copyfile
+    from src.data.validation import read_manifest
+    from src.evaluation.runner import evaluate
+
+    _, source_val = source_split(tmp_path)
+    validation = tmp_path / 'val.csv'
+    rows = read_manifest(source_val)
+    for row in rows:
+        row['split'] = 'val'
+        for key in ('image', 'mask'):
+            original = Path(row[key])
+            target = original.parents[2] / 'val' / original.parent.name / original.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(original, target)
+            row[key] = str(target)
+    write_manifest(rows, validation)
+    checkpoint = tmp_path / 'checkpoint'
+    tiny_model().save_pretrained(checkpoint)
+    report = evaluate(checkpoint, 'foundation', validation, tmp_path / 'report', canvas=(32, 64),
+                      device='cpu', expected_counts={'cityscapes': 2}, expected_split='val')
+    assert report['n_images'] == 2 and len(report['per_class_iou']) == 19
+
+
 # ----------------------------------------------------------------------------- trainer QA
 def source_split(tmp_path):
     rows = {'fit': [], 'dev': []}
@@ -214,7 +269,8 @@ def test_kaggle_notebooks_are_current_and_bundle_has_markers(tmp_path, monkeypat
     from scripts import build_foundation_notebooks as builder
     root = Path(builder.ROOT)
     notebook_dir = root / 'notebooks' / 'foundation'
-    expected = {name: (notebook_dir / name).read_text(encoding='utf-8') for name, *_ in builder.NOTEBOOKS.values()}
+    names = [record[0] for record in builder.NOTEBOOKS.values()] + [builder.EVAL_NOTEBOOK]
+    expected = {name: (notebook_dir / name).read_text(encoding='utf-8') for name in names}
     monkeypatch.setattr(builder, 'BUNDLE', tmp_path/'code.zip')
     monkeypatch.setattr(builder, 'ROOT', root)
     written = {}
@@ -227,7 +283,7 @@ def test_kaggle_notebooks_are_current_and_bundle_has_markers(tmp_path, monkeypat
     builder.build()
     assert written == expected
     names = set(zipfile.ZipFile(tmp_path/'code.zip').namelist())
-    assert {'scripts/run_foundation_suite.py', 'src/foundation/model.py', 'configs/foundation/foundation.yaml',
+    assert {'scripts/run_foundation_suite.py', 'scripts/evaluate_foundation.py', 'src/foundation/model.py', 'configs/foundation/foundation.yaml',
             'configs/dg_v2/splits/fit.csv', 'configs/dg_v2/splits/dev.csv'} <= names
 
 

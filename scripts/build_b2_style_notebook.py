@@ -11,8 +11,11 @@ from scripts.notebook_paths import ACTIVE_NOTEBOOKS
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def build(arm='shade_b2', final_evaluation=True):
+def build(arm='shade_b2', final_evaluation=True, *, mode=None):
     if arm not in ACTIVE_NOTEBOOKS: raise ValueError('Unknown style arm')
+    mode = mode or ('evaluate' if arm in ('shade_b2', 'paired_delta') else 'train_eval')
+    if mode not in ('train_eval', 'evaluate', 'report'):
+        raise ValueError('Unknown notebook mode')
     buffer=io.BytesIO()
     with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
         for folder in ('src','scripts','configs','tests'):
@@ -24,11 +27,11 @@ def build(arm='shade_b2', final_evaluation=True):
     payload=base64.b64encode(buffer.getvalue()).decode()
     settings=f"""from pathlib import Path
 ARM={arm!r}
-MODE={('evaluate' if arm in ('shade_b2','paired_delta') else 'train_eval')!r}  # train_eval | evaluate | report
+MODE={mode!r}  # train_eval | evaluate | report
 CITYSCAPES_ROOT=None
 ACDC_ROOT=None
 RESUME_INPUT=None  # Full checkpoint ZIP/folder of THIS arm. Required for evaluate in a fresh session.
-EXPORT_TEST=True  # Export ACDC test2000 predictions; official server supplies test mIoU.
+EXPORT_TEST=False  # Optional export for the official test server.
 TEST_DATASETS=['acdc']  # Optionally ['acdc','city']; Cityscapes test needs all 1525 images.
 BASELINE_INPUT=None  # Optional completed DG-v2 B2 baseline suite; evaluated without retraining.
 REPORT_INPUTS={{}}  # e.g. {{'shade_b2':Path('/kaggle/input/.../report.zip')}}
@@ -48,7 +51,11 @@ if MODE!='report' and RESUME_INPUT is not None:
     prior=Path(RESUME_INPUT)
     if not WORK.exists():
         if prior.is_file():extract_safe(prior,WORK)
-        else:shutil.copytree(prior,WORK)
+        else:
+            matches=[prior] if (prior/'suite_plan.json').is_file() else sorted(
+                p.parent for p in prior.rglob('suite_plan.json'))
+            if len(matches)!=1:raise ValueError(f'Choose one B2 Style result: {{matches}}')
+            shutil.copytree(matches[0],WORK)
     plan=json.loads((WORK/'suite_plan.json').read_text())
     assert plan['protocol']=='b2_style_groupdev_v1' and plan['arms']==[ARM], 'Checkpoint must belong to this arm'
 if MODE=='evaluate':
@@ -56,7 +63,8 @@ if MODE=='evaluate':
 if not REPO.exists():
     if MODE=='train_eval' and RESUME_INPUT is not None:
         plan=json.loads((WORK/'suite_plan.json').read_text())
-        copy_source(WORK/'source.zip',REPO)
+        snapshot=WORK/'source.zip' if (WORK/'source.zip').is_file() else WORK/'source'
+        copy_source(snapshot,REPO)
         assert all(hashlib.sha256((REPO/n).read_bytes()).hexdigest()==h for n,h in plan['source_hashes'].items())
         CITYSCAPES_ROOT=Path(plan['city_root'])
     else:extract_safe(io.BytesIO(base64.b64decode(PAYLOAD)),REPO)

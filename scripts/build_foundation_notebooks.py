@@ -13,6 +13,7 @@ NOTEBOOKS = {
     'clip': ('09_foundation_clip_text.ipynb', 'CLIP-B/16 + Rein → + style từ văn bản', 'clip_rein → clip_rein_text'),
 }
 BUNDLE = ROOT/'outputs/kaggle/project-code-foundation.zip'
+EVAL_NOTEBOOK = 'eval_foundation_val.ipynb'
 
 SETTINGS = """from pathlib import Path
 # Chỉ sửa khi auto-find không rõ. Hai tài khoản dùng CÙNG code ZIP.
@@ -104,6 +105,84 @@ assert tuple(map(int, torch.__version__.split('+')[0].split('.')[:2])) >= (2, 6)
 print('GPU:', torch.cuda.get_device_name(0), 'Torch:', torch.__version__)
 """
 
+EVAL_SETTINGS = """from pathlib import Path
+CODE_INPUT = Path('/kaggle/input')  # project-code-foundation.zip hoặc thư mục đã giải nén
+RESULT_INPUT = None                # ZIP hoặc thư mục kết quả Foundation, dùng Copy path khi có nhiều bản
+CITYSCAPES_ROOT = None              # thư mục chứa leftImg8bit/val và gtFine/val
+ACDC_ROOT = None                    # thư mục chứa ảnh và nhãn ACDC val
+ARM = None                          # None chấm mọi arm đã đủ 20 epoch trong input
+"""
+
+EVAL_SETUP = '''
+import json, os, subprocess, sys, tempfile
+
+MARKERS = ('scripts/evaluate_foundation.py', 'src/foundation/model.py', 'configs/dg_v2/splits/fit.csv')
+BASE = Path('/kaggle/working')
+INPUT = Path('/kaggle/input')
+
+
+def result_plan(path):
+    if path.is_dir() and (path / 'suite_plan.json').is_file():
+        plan = json.loads((path / 'suite_plan.json').read_text())
+    elif path.is_file() and zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as archive:
+            plan = json.loads(archive.read('suite_plan.json')) if 'suite_plan.json' in archive.namelist() else {}
+    else:
+        plan = {}
+    return plan if plan.get('protocol') == 'cityscapes_groupdev_foundation_v1' else None
+
+
+hint = INPUT if RESULT_INPUT is None else Path(RESULT_INPUT)
+result = hint
+plan = result_plan(result)
+if plan is None:
+    possible = {p.parent for p in hint.rglob('suite_plan.json')} | set(hint.rglob('foundation_*.zip'))
+    matches = [path for path in sorted(possible) if result_plan(path)]
+    if len(matches) != 1:
+        raise ValueError(f'Điền RESULT_INPUT đến đúng một ZIP hoặc thư mục kết quả Foundation. Tìm thấy: {matches}')
+    result = matches[0]
+    plan = result_plan(result)
+if plan['group'] not in ('dinov2', 'clip') or type(plan['seed']) is not int:
+    raise ValueError('Kết quả Foundation thiếu nhóm hoặc seed hợp lệ')
+
+city = Path(CITYSCAPES_ROOT) if CITYSCAPES_ROOT is not None else None
+if city is None:
+    matches = sorted({p.parent for p in INPUT.rglob('leftImg8bit') if (p / 'val').is_dir()
+                      and (p.parent / 'gtFine' / 'val').is_dir()})
+    if len(matches) != 1:
+        raise ValueError(f'Điền CITYSCAPES_ROOT đến thư mục có leftImg8bit/val và gtFine/val. Tìm thấy: {matches}')
+    city = matches[0]
+
+TEMP = tempfile.TemporaryDirectory(prefix='foundation-eval-')
+REPO = Path(TEMP.name) / 'code'
+copy_source(resolve_source(CODE_INPUT, INPUT), REPO)
+os.environ.update(USE_TF='0', USE_TORCH='1', OMP_NUM_THREADS='2', MKL_NUM_THREADS='2')
+
+
+def run(*args):
+    subprocess.run([sys.executable, '-u', *map(str, args)], check=True, cwd=REPO)
+
+
+print('Checkpoint input:', result, '| Cityscapes:', city)
+'''
+
+EVAL_RUN = '''
+from IPython.display import FileLink, display
+suffix = ARM or 'complete'
+if suffix not in ('complete', 'dinov2_frozen', 'dinov2_rein', 'clip_rein', 'clip_rein_text'):
+    raise ValueError('ARM phải là tên lượt Foundation hợp lệ')
+out = BASE / f"foundation_{plan['group']}_seed{plan['seed']}_{suffix}_val"
+archive = out.with_suffix('.zip')
+args = ['-m', 'scripts.evaluate_foundation', '--source', result, '--city', city,
+        '--out', out, '--archive', archive]
+if ACDC_ROOT is not None:
+    args.extend(['--acdc', ACDC_ROOT])
+if ARM is not None:
+    args.extend(['--arm', ARM])
+run(*args)
+display(FileLink(str(archive)))
+'''
+
 PREPARE = """run('-m', 'scripts.run_foundation_suite', '--city', CITYSCAPES_ROOT, '--root', WORK,
     '--archive', ARCHIVE, '--group', GROUP, '--prepare-only')
 plan = json.loads((WORK/'suite_plan.json').read_text())
@@ -177,21 +256,15 @@ def build():
             ('markdown', '## 2. Đo nhanh 1 batch trên GPU\nNếu báo hết bộ nhớ, dừng lại và gửi log; không tự giảm cấu hình.'),
             ('code', SMOKE),
             ('markdown', f'## 3. Tự chạy hai thí nghiệm: {sequence}'), ('code', EXECUTE),
-            ('markdown', '## 4. Tải ZIP của nhóm này\nGửi lại ZIP để nghiệm thu. ACDC chỉ đánh giá sau khi cả bốn lượt đã chốt.'),
+            ('markdown', '## 4. Tải ZIP của nhóm này\nDùng notebook eval_foundation_val.ipynb để chấm best đã khóa của các lượt đủ 20 epoch.'),
             ('code', SUMMARY)]
-        cells = []
-        for i, (kind, text) in enumerate(parts):
-            if kind == 'code':
-                ast.parse(text)
-            cell = dict(cell_type=kind, id=f'foundation-{group}-{i:02d}', metadata={}, source=text.splitlines(keepends=True))
-            if kind == 'code':
-                cell.update(execution_count=None, outputs=[])
-            cells.append(cell)
-        notebook = dict(cells=cells, metadata=dict(kernelspec=dict(display_name='Python 3', language='python', name='python3'),
-            language_info=dict(name='python')), nbformat=4, nbformat_minor=5)
-        path = notebook_dir / name
-        path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
-        paths.append(path)
+        paths.append(write_notebook(notebook_dir / name, f'foundation-{group}', parts))
+    parts = [('markdown', '''# Foundation · Chấm Cityscapes val500 và ACDC val406
+
+Gắn ZIP code Foundation, ZIP kết quả train của nhóm DINOv2 hoặc CLIP, Cityscapes và ACDC. Bật GPU và Internet để tải đúng revision backbone của checkpoint. Notebook chấm best đã chọn từ validation nội bộ của mỗi arm đủ 20 epoch. ZIP kết quả có summary.csv và IoU từng lớp. Giữ output riêng tư vì có ảnh minh họa.
+'''), ('code', EVAL_SETTINGS), ('code', bootstrap + EVAL_SETUP),
+             ('code', INSTALL), ('code', EVAL_RUN)]
+    paths.append(write_notebook(notebook_dir / EVAL_NOTEBOOK, 'foundation-eval', parts))
     BUNDLE.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(BUNDLE, 'w', zipfile.ZIP_DEFLATED) as z:
         for directory in ('src', 'scripts', 'configs', 'tests'):
@@ -203,6 +276,21 @@ def build():
     for path in [*paths, BUNDLE]:
         print(path)
     return paths
+
+
+def write_notebook(path, prefix, parts):
+    cells = []
+    for i, (kind, text) in enumerate(parts):
+        if kind == 'code':
+            ast.parse(text)
+        cell = dict(cell_type=kind, id=f'{prefix}-{i:02d}', metadata={}, source=text.splitlines(keepends=True))
+        if kind == 'code':
+            cell.update(execution_count=None, outputs=[])
+        cells.append(cell)
+    notebook = dict(cells=cells, metadata=dict(kernelspec=dict(display_name='Python 3', language='python', name='python3'),
+        language_info=dict(name='python')), nbformat=4, nbformat_minor=5)
+    path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+    return path
 
 
 if __name__ == '__main__':

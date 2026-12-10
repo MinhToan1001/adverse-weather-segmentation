@@ -1,13 +1,12 @@
-# Nghiên cứu DG trên GPU · 3 mô hình × 4 chiến thuật
+# Nghiên cứu DG trên GPU · SegNeXt-B và SegFormer-B2
 
-Mỗi ô là một notebook độc lập với **20 epoch và seed 42**. Tổng cộng có 12 lượt và 240 epoch. Bạn có thể chạy từng ô vào những phiên GPU khác nhau.
+Hai backbone chính có tám lượt độc lập, mỗi lượt **20 epoch, seed 42**. S0 là đối chứng chung, S1–S3 là các chiến thuật cần so sánh. Hiện còn thiếu **SegNeXt-B S3** và **SegFormer-B2 S0–S3**.
 
 [Bảng kết quả thực nghiệm](../../results/COMPARISON.md) · [Bằng chứng SegNeXt-B S0–S2](../../results/dg_research_segnext_b_seed42/README.md)
 
 | Mô hình | S0 · Đối chứng | S1 · Căn chỉnh hiệp phương sai | S2 · Tương phản theo lớp | S3 · Kết hợp |
 | --- | --- | --- | --- | --- |
 | SegFormer-B2 | [S0](segformer_b2/s0.ipynb) | [S1](segformer_b2/s1.ipynb) | [S2](segformer_b2/s2.ipynb) | [S3](segformer_b2/s3.ipynb) |
-| DeepLabV3+–ResNet50 | [S0](deeplabv3plus_resnet50/s0.ipynb) | [S1](deeplabv3plus_resnet50/s1.ipynb) | [S2](deeplabv3plus_resnet50/s2.ipynb) | [S3](deeplabv3plus_resnet50/s3.ipynb) |
 | SegNeXt-B | [S0](segnext_b/s0.ipynb) | [S1](segnext_b/s1.ipynb) | [S2](segnext_b/s2.ipynb) | [S3](segnext_b/s3.ipynb) |
 
 ## Chạy trên Kaggle
@@ -17,9 +16,9 @@ Mỗi ô là một notebook độc lập với **20 epoch và seed 42**. Tổng 
 3. Giữ `CODE_INPUT = None`, `CITYSCAPES_ROOT = None` và `ACDC_ROOT = None` nếu mỗi loại chỉ có một input hợp lệ. Nếu tìm thấy nhiều bản, dùng **Copy path** ở thanh Input. Lượt train mới giữ `RESUME_INPUT = None`.
 4. Chọn **Save Version → Save & Run All**. Lượt hoàn tất sẽ có ZIP huấn luyện `dg_research_<model>_<strategy>_seed42.zip` và ZIP chỉ số `dg_research_<model>_<strategy>_seed42_acdc_val.zip`.
 
-## Đánh giá SegNeXt-B S0 đã train xong
+## Chấm lại các lượt đã train xong
 
-Import [notebook chấm ACDC SegNeXt-B S0](eval_segnext_b_s0_acdc.ipynb) và gắn ZIP code mới, ACDC cùng kết quả SegNeXt-B S0. Notebook kiểm tra niêm phong và mã băm checkpoint ở `run/best`, rồi chấm GPU. Để `RESULT_INPUT = None` để tự tìm một kết quả phù hợp hoặc điền đường dẫn ZIP hay thư mục kết quả. ZIP đánh giá có mIoU gộp, mIoU theo thời tiết, IoU từng lớp và ảnh minh họa. Giữ output riêng tư vì có ảnh ACDC.
+Import [notebook chấm ACDC](eval_research_acdc.ipynb), gắn ZIP code, ACDC và kết quả train. Chọn `MODEL` và `STRATEGY` tương ứng. Khi có nhiều input, điền `RESULT_INPUT`. Notebook kiểm trạng thái đủ 20 epoch và mã băm của `run/best` trước khi chấm GPU. ZIP đánh giá có mIoU gộp, mIoU theo thời tiết, IoU từng lớp và ảnh minh họa. Giữ output riêng tư vì có ảnh ACDC.
 
 ## Tiếp tục sau khi ngắt phiên
 
@@ -41,3 +40,5 @@ python -m scripts.build_dg_research_notebooks
 ```
 
 Lệnh sinh notebook và `outputs/kaggle/dg_research/project-code-dg-research-acdc.zip` cho lượt mới. Nếu cần đóng gói lại một lượt cũ để resume, giữ bản code dùng lúc bắt đầu. Có thể truyền bản ZIP code-only gốc qua `--training-code <file.zip>` để ghép với evaluator hiện hành. Lưu ZIP code cùng output của mỗi lượt.
+
+Các notebook DeepLab là đối chứng tùy chọn. Thêm `--include-deeplab` khi cần sinh lại. [Lệnh chung cho cả nhóm](../README.md) · [Đề xuất hai chiến thuật tiếp theo](../../research/SEGNEXT_B2_FOLLOWUPS.md)

@@ -13,6 +13,7 @@ MODELS = {
     'deeplabv3plus_resnet50': 'DeepLabV3+–ResNet50',
     'segnext_b': 'SegNeXt-B',
 }
+PRIMARY_MODELS = ('segformer_b2', 'segnext_b')
 STRATEGIES = {
     's0': ('Baseline', 'Cross-entropy + Dice trên ảnh Cityscapes và các phiên bản tăng cường.'),
     's1': ('Căn chỉnh đặc trưng encoder', 'Thêm loss căn chỉnh hiệp phương sai giữa hai phiên bản của cùng cảnh.'),
@@ -222,7 +223,7 @@ def make_cell(kind, source, index):
     return cell
 
 
-def build(model, strategy, *, eval_only=False):
+def build(model, strategy, *, eval_only=False, configurable=False):
     model_label = MODELS[model]
     strategy_label, description = STRATEGIES[strategy]
     source_bootstrap = (ROOT / 'scripts/kaggle_bootstrap.py').read_text(encoding='utf-8')
@@ -252,9 +253,18 @@ Tải ZIP có tên đúng model và chiến thuật từ phần **Output**. Runn
 
 Chấm checkpoint tốt nhất đã khóa từ lượt train đủ 20 epoch. Gắn **ZIP kết quả của đúng lượt**, **ACDC** và **project-code-dg-research-acdc.zip**. Bật GPU và Internet rồi chạy toàn bộ. Điền `RESULT_INPUT` nếu có nhiều bản kết quả. Notebook xuất ZIP chỉ số riêng.
 """
+        inputs = 'from pathlib import Path\n\nCODE_INPUT = None\nACDC_ROOT = None\nRESULT_INPUT = None\n'
+        if configurable:
+            intro = """# Chấm ACDC của một lượt S0–S3 đã hoàn tất
+
+Gắn ZIP code, ACDC và kết quả huấn luyện của đúng model và chiến thuật. Điền MODEL và STRATEGY, chọn GPU rồi Run All. Notebook dùng checkpoint đã khóa và chỉ xuất điểm ACDC. Điểm Cityscapes val500 đã có trong output train.
+"""
+            inputs += f'MODEL = {model!r}  # segformer_b2 | segnext_b | deeplabv3plus_resnet50\n'
+            inputs += f'STRATEGY = {strategy!r}  # s0 | s1 | s2 | s3\n'
+            mode = '\n\nEVAL_ONLY = True\n'
         cells = [
             ('markdown', intro),
-            ('code', 'from pathlib import Path\n\nCODE_INPUT = None\nACDC_ROOT = None\nRESULT_INPUT = None\n'),
+            ('code', inputs),
             ('code', source_bootstrap + mode + BOOTSTRAP),
             ('code', INSTALL),
             ('code', EVALUATE),
@@ -279,15 +289,19 @@ Chấm checkpoint tốt nhất đã khóa từ lượt train đủ 20 epoch. G�
                       language_info=dict(name='python'), accelerator='GPU'),
     )
     name = f'eval_{model}_{strategy}_acdc.ipynb' if eval_only else f'{model}/{strategy}.ipynb'
+    if configurable:
+        name = 'eval_research_acdc.ipynb'
     target = ROOT / 'notebooks' / 'dg_research' / name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(notebook, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return target
 
 
-def build_all():
-    return [build(model, strategy) for model in MODELS for strategy in STRATEGIES] + [
-        build('segnext_b', 's0', eval_only=True)]
+def build_all(models=PRIMARY_MODELS):
+    return [build(model, strategy) for model in models for strategy in STRATEGIES] + [
+        build('segnext_b', 's0', eval_only=True),
+        build('segnext_b', 's0', eval_only=True, configurable=True),
+    ]
 
 
 def build_acdc_bundle(original, destination):
@@ -306,22 +320,29 @@ def build_acdc_bundle(original, destination):
     return destination
 
 
-def main():
+def build_gpu(models=PRIMARY_MODELS, training_code=None):
     from tempfile import TemporaryDirectory
     from scripts.build_kaggle_notebooks import build_code_bundle
 
+    destination = ROOT / 'outputs/kaggle/dg_research/project-code-dg-research-acdc.zip'
+    paths = build_all(models)
+    for notebook_path in paths:
+        print(notebook_path.relative_to(ROOT).as_posix())
+    with TemporaryDirectory() as directory:
+        original = training_code or build_code_bundle(Path(directory) / 'training.zip')
+        if original.resolve() == destination.resolve():
+            raise ValueError('--training-code must be the original code-only ZIP, separate from the output')
+        print('Kaggle code bundle:', build_acdc_bundle(original, destination))
+    return paths, destination
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--training-code', type=Path,
                         help='Use the original code-only ZIP when resuming a historical run')
+    parser.add_argument('--include-deeplab', action='store_true', help='Also generate the optional DeepLab controls')
     args = parser.parse_args()
-    destination = ROOT / 'outputs/kaggle/dg_research/project-code-dg-research-acdc.zip'
-    for notebook_path in build_all():
-        print(notebook_path.relative_to(ROOT).as_posix())
-    with TemporaryDirectory() as directory:
-        original = args.training_code or build_code_bundle(Path(directory) / 'training.zip')
-        if original.resolve() == destination.resolve():
-            parser.error('--training-code must be the original code-only ZIP, separate from the output')
-        print('Kaggle code bundle:', build_acdc_bundle(original, destination))
+    build_gpu(tuple(MODELS) if args.include_deeplab else PRIMARY_MODELS, args.training_code)
 
 
 if __name__ == '__main__':

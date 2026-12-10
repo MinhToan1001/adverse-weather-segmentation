@@ -50,17 +50,19 @@ def default_config(backbone, adapter='rein', **overrides):
 
 
 # ----------------------------------------------------------------------------- backbone
-def download_backbone(name):
+def download_backbone(name, *, revision=None):
     """Fetch config + weights once; return the local folder, commit and weight hash."""
     from huggingface_hub import snapshot_download
     from src.utils.artifacts import sha256_file
     common = ['config.json', 'tokenizer*', 'vocab.json', 'merges.txt', 'special_tokens_map.json', 'preprocessor_config.json']
-    folder = Path(snapshot_download(BACKBONES[name]['repo'], allow_patterns=common + ['model.safetensors']))
+    folder = Path(snapshot_download(BACKBONES[name]['repo'], revision=revision,
+                                    allow_patterns=common + ['model.safetensors']))
     weights = folder/'model.safetensors'
     if not weights.is_file():
         # Some official repos (e.g. openai/clip-vit-base-patch16) ship only the PyTorch pickle;
         # Transformers loads it with torch.load(weights_only=True) on torch>=2.6.
-        folder = Path(snapshot_download(BACKBONES[name]['repo'], allow_patterns=common + ['pytorch_model.bin']))
+        folder = Path(snapshot_download(BACKBONES[name]['repo'], revision=revision,
+                                        allow_patterns=common + ['pytorch_model.bin']))
         weights = folder/'pytorch_model.bin'
     if not weights.is_file():
         raise ValueError(f'{name}: no model weights found in {folder}')
@@ -76,7 +78,7 @@ def load_transformer(config):
         if tiny:
             model = Dinov2Model(Dinov2Config(**tiny))
         else:
-            folder, revision, digest = download_backbone(config['backbone'])
+            folder, revision, digest = download_backbone(config['backbone'], revision=config.get('backbone_revision'))
             _check_pin(config, revision, digest)
             model = Dinov2Model.from_pretrained(folder, attn_implementation='sdpa')
         return dict(family=family, embeddings=model.embeddings, layers=model.encoder.layer,
@@ -86,7 +88,7 @@ def load_transformer(config):
     if tiny:
         model = CLIPModel(CLIPConfig(text_config=tiny['text'], vision_config=tiny['vision'], projection_dim=tiny['projection_dim']))
     else:
-        folder, revision, digest = download_backbone(config['backbone'])
+        folder, revision, digest = download_backbone(config['backbone'], revision=config.get('backbone_revision'))
         _check_pin(config, revision, digest)
         model = CLIPModel.from_pretrained(folder, attn_implementation='sdpa')
     vision = model.vision_model

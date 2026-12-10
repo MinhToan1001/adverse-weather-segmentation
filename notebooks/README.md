@@ -1,8 +1,22 @@
 # Notebook GPU · Chọn đúng đợt chạy
 
-## Nghiên cứu DG · 3 mô hình × 4 chiến thuật
+## Sinh notebook sau khi pull main
 
-Mỗi notebook chạy một lượt 20 epoch trên Cityscapes train2.975, chọn best bằng Cityscapes val500 rồi chấm ACDC val406. [Ma trận notebook, code ZIP, input và resume](dg_research/README.md) · [Bảng kết quả](../results/COMPARISON.md)
+```powershell
+git switch main
+git pull --ff-only origin main
+python -m scripts.build_gpu_notebooks
+```
+
+Chạy tại gốc repo. ZIP code được ghi vào `outputs/kaggle/`. Dùng `--track research`, `--track b2-style` hoặc `--track foundation` để tạo riêng một hướng.
+
+| Hướng | Train GPU | Chấm số còn thiếu |
+| --- | --- | --- |
+| **SegNeXt-B và SegFormer-B2** | [Ma trận S0–S3, code ZIP và cách resume](dg_research/README.md). Ưu tiên SegNeXt S3 và B2 S0–S3. | Notebook tự chấm ACDC sau epoch 20. Với kết quả train đã đủ, dùng [notebook chấm chung](dg_research/eval_research_acdc.ipynb). |
+| **B2 Style** | Bốn notebook tự nhúng code. Để sinh cả bốn với chế độ train sẵn, chạy `python -m scripts.build_gpu_notebooks --track b2-style --style-mode train_eval`. Gắn Cityscapes và ACDC. | Chọn `MODE='evaluate'` và gắn đúng kết quả train. SHADE cần checkpoint đã hoàn tất trước khi có điểm. [Hướng dẫn](../docs/B2_STYLE_TRAINING.md) |
+| **Foundation** | [DINOv2](foundation/08_foundation_dinov2.ipynb) và [CLIP](foundation/09_foundation_clip_text.ipynb) dùng `project-code-foundation.zip` và Cityscapes. DINOv2 đã có kết quả nội bộ. | [Chấm Foundation](foundation/eval_foundation_val.ipynb) dùng ZIP code, kết quả train, Cityscapes và ACDC. Áp dụng cho từng lượt đã đủ 20 epoch. |
+
+DeepLab dự phòng có thể tạo lại bằng `python -m scripts.build_gpu_notebooks --track research --include-deeplab`. Kết quả của các hướng dùng trainer/split khác nhau được ghi ở [bảng chung](../results/COMPARISON.md).
 
 ## Đọc lại hoặc tái chạy các lượt cũ
 
@@ -15,6 +29,5 @@ Mỗi notebook chạy một lượt 20 epoch trên Cityscapes train2.975, chọn
 | DG-09 | [CE + Dice](dg_followups/14_dg09_ce_dice.ipynb) | [Chấm ACDC](dg_followups/15_evaluate_dg09_acdc.ipynb) |
 | Gộp B2 |  | [Paired Delta + DG-09](dg_followups/16_evaluate_b2_ensemble.ipynb) |
 | B2 Style | [SHADE](01_shade_b2.ipynb), [Paired](02_paired_delta_b2.ipynb), [Shuffled](03_shuffled_delta_b2.ipynb), [Absolute](04_absolute_weather_b2.ipynb) | [Bằng chứng](../results/b2_style_seed42/README.md) |
-| Foundation | [DINOv2](foundation/08_foundation_dinov2.ipynb), [CLIP](foundation/09_foundation_clip_text.ipynb) | [Kết quả đã xác minh](../results/foundation_dinov2_seed42/README.md) |
 
 DG v1 dùng Cityscapes 2.975/500. DG v2 và Foundation dùng Cityscapes 2.380/595. Để resume, dùng ZIP đúng đợt, đúng model và đúng chiến thuật. [Hướng dẫn DG v1](../docs/TRAINING_GUIDE.md) · [Hướng dẫn DG v2](../docs/DG_V2_GUIDE.md)

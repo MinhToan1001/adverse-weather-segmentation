@@ -18,8 +18,8 @@ def build_code_bundle(destination):
     return destination
 
 
-def build():
-    notebooks=[build_style(arm) for arm in ACTIVE_NOTEBOOKS]
+def build(*, style_mode=None):
+    notebooks=[build_style(arm, mode=style_mode) for arm in ACTIVE_NOTEBOOKS]
     destination=build_code_bundle(ROOT/'outputs/kaggle/project-code.zip')
     print('Created',len(notebooks),'notebooks;source ZIP:',destination)
     return notebooks,destination
