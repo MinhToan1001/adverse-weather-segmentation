@@ -8,7 +8,7 @@
 - **DG v2 · B2.** Bốn chiến thuật dùng 2.380 ảnh train và 595 ảnh validation nội bộ. [Điểm chọn checkpoint](dg_v2_seed42/README.md) · [Đánh giá ACDC](dg_v2_acdc_seed42/README.md)
 - **Các lượt kiểm thử B2 trên cùng đợt.** [DG-02 · Độ phân giải](dg02_resolution_seed42/README.md) · [DG-04 · Ngân hàng phong cách](dg04_acdc_seed42/README.md) · [DG-05 · Crop theo lớp](dg05_acdc_seed42/README.md) · [DG-09 · CE + Dice](dg09_acdc_seed42/README.md)
 - **Các đối chứng phong cách và gộp dự đoán.** [Paired Delta, Shuffled Delta và Absolute Weather](b2_style_seed42/README.md) · [Gộp Paired Delta với CE + Dice](b2_ensemble_acdc_seed42/README.md)
-- **Foundation.** [DINOv2 đóng băng và Rein, thiết kế CLIP](foundation_dinov2_seed42/README.md)
+- **Foundation.** [DINOv2 đóng băng và Rein, thiết kế CLIP](foundation_dinov2_seed42/README.md) · [Kế hoạch và cấu hình](../research/FOUNDATION_PLAN.md)
 - **DG v1 · B2 và DeepLabV3+ (R50).** [Sáu checkpoint và đánh giá hai tập](dg_evaluation_seed42/README.md) · [Đường học B2](dg_segformer_b2_seed42/README.md) · [Đường học DeepLab](dg_deeplabv3plus_resnet50_seed42/README.md)
 - **Lịch sử.** [B0 K1/K2](cv_comparison_seed42/README.md) · [B0/B2 có học nhãn ACDC, Mask2Former và checkpoint công bố](legacy/README.md)
 - **Chẩn đoán và kiểm thử phần mềm.** [Ảnh đêm và chỉ số proxy](dg01_dg03_diagnostics_seed42/README.md) · [Kiểm chứng trainer DG](dg-implementation/README.md) · [Tự động hóa Kaggle](dg-suite-automation/README.md)

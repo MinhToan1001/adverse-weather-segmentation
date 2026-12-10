@@ -22,7 +22,7 @@ Project nhận một ảnh đường phố và dự đoán một trong 19 lớp 
 | SegNeXt-B | Đủ S0, S1 và S2 trên Cityscapes val500 và ACDC val406. [Kết quả và đường học](results/dg_research_segnext_b_seed42/README.md) |
 | SegFormer-B2 | DG v1, DG v2, các phép thử DG-02/04/05/09, đối chứng phong cách và gộp dự đoán. [Danh mục kết quả](results/README.md) |
 | DeepLabV3+–ResNet50 | Đủ baseline, augmentation và consistency trên cả hai tập validation của DG v1. [Kết quả DG v1](results/dg_evaluation_seed42/README.md) |
-| DINOv2 và CLIP | DINOv2 đã có hai lượt trên Cityscapes validation nội bộ. Các ô ACDC và hai lượt CLIP đang trống. [Bằng chứng nhánh Quỳnh](results/foundation_dinov2_seed42/README.md) |
+| DINOv2 và CLIP | DINOv2 đã có hai lượt trên Cityscapes validation nội bộ. Các ô ACDC và hai lượt CLIP đang trống. [Notebook Foundation](notebooks/foundation/) · [Bằng chứng](results/foundation_dinov2_seed42/README.md) |
 | Kết quả lưu trữ | SegFormer-B0, checkpoint Mask2Former đã công bố và các lượt từng dùng nhãn ACDC. [Bản ghi lịch sử](results/legacy/README.md) |
 
 ## Cấu trúc repo
