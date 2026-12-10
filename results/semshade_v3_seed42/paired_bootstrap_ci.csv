@@ -1,0 +1,8 @@
+method,control,attribution,delta_pp,ci_low_pp,ci_high_pp
+dinov2s_semshade_v31,dinov2s_baseline,pure_strategy_gain_vfm (+0 params),2.365,1.239,3.263
+dinov2s_semshade_v31,dinov2s_semshade_v30,v31_calibration_vs_v30 (+0 params),10.948,9.258,12.299
+dinov2s_semshade_v31,b2_baseline,vfm_semshade_vs_b2_baseline (-0.84M params),16.239,13.752,17.562
+dinov2s_semshade_v31,r50_baseline,vfm_semshade_vs_r50_baseline (-0.18M params),31.528,29.222,32.886
+dinov2s_baseline,b2_baseline,vfm_vs_b2_baseline (-0.84M params),13.875,11.674,15.226
+dinov2s_baseline,r50_baseline,vfm_vs_r50_baseline (-0.18M params),29.163,26.917,30.871
+b2_baseline,r50_baseline,vit_vs_cnn_baseline (+0.66M params),15.288,13.751,17.169

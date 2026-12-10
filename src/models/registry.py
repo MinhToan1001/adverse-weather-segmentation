@@ -11,8 +11,9 @@ from src.data.labels import CLASS_NAMES
 
 MODEL_NAMES = ('segformer_b2', 'deeplabv3plus_resnet50')
 RESEARCH_MODEL_NAMES = (*MODEL_NAMES, 'segnext_b')
-COMPATIBLE_MODEL_NAMES = ('segformer_b0', 'weatherseg_b0', *RESEARCH_MODEL_NAMES)
-ROLES = dict(segformer_b0='retired', segformer_b2='main', deeplabv3plus_resnet50='optional_cnn')
+V3_MODEL_NAMES = (*MODEL_NAMES, 'dinov2_s_rein')
+COMPATIBLE_MODEL_NAMES = ('segformer_b0', 'weatherseg_b0', *RESEARCH_MODEL_NAMES, 'dinov2_s_rein')
+ROLES = dict(segformer_b0='retired', segformer_b2='main', deeplabv3plus_resnet50='optional_cnn', dinov2_s_rein='matched_param_vfm_peft')
 ENCODERS = {
     'b0': ('nvidia/mit-b0', '80983a413c30d36a39c20203974ae7807835e2b4',
            '4af8348c2a802bf76115d34797ff5ce1d9f110bb8593c22d9b66d8bd7fa227fc'),
@@ -31,8 +32,8 @@ def build_model(settings):
     initialization = cfg.get('initialization', 'random')
     if initialization == 'checkpoint':
         return load_checkpoint(cfg['checkpoint'], name)
-    if initialization not in ('random', 'imagenet_encoder'):
-        raise ValueError('Use random, imagenet_encoder or checkpoint initialization')
+    if initialization not in ('random', 'imagenet_encoder', 'vfm_pretrained'):
+        raise ValueError('Use random, imagenet_encoder, vfm_pretrained or checkpoint initialization')
     if name == 'weatherseg_b0':
         from src.models.proposed.weatherseg_b0 import WeatherSegB0
         base_settings = dict(settings, model=dict(cfg, name='segformer_b0'))
@@ -44,6 +45,18 @@ def build_model(settings):
     if name == 'segnext_b':
         from src.models.segnext_b import SegNeXtB
         return SegNeXtB(imagenet_encoder=initialization == 'imagenet_encoder')
+    if name == 'dinov2_s_rein':
+        from src.models.dinov2_peft import DINOv2SRein
+        return DINOv2SRein(
+            num_labels=19,
+            pretrained=initialization in ('vfm_pretrained', 'imagenet_encoder'),
+            backbone_id=cfg.get('backbone_id', 'facebook/dinov2-small'),
+            freeze_backbone=cfg.get('freeze_backbone', True),
+            rein_tokens=cfg.get('rein_tokens', 48),
+            rein_rank=cfg.get('rein_rank', 16),
+            decoder_dim=cfg.get('decoder_dim', 256),
+            use_haar_gate=cfg.get('use_haar_gate', True),
+        )
     variant = name.rsplit('_', 1)[1]
     if initialization == 'random':
         model = (segformer_b0 if variant == 'b0' else segformer_b2).build_model()
@@ -68,6 +81,13 @@ def build_model(settings):
 
 def load_checkpoint(directory, name=None):
     config = json.loads((Path(directory) / 'config.json').read_text())
+    if config.get('model_type') == 'project_dinov2_s_rein':
+        if name not in (None, 'dinov2_s_rein'):
+            raise ValueError('Checkpoint is dinov2_s_rein, requested a different model')
+        from src.models.dinov2_peft import DINOv2SRein
+        return DINOv2SRein.from_pretrained(directory)
+    if name == 'dinov2_s_rein':
+        raise ValueError('dinov2_s_rein requires its own complete checkpoint')
     if config.get('model_type') == 'project_segnext_b':
         if name not in (None, 'segnext_b'):
             raise ValueError('Checkpoint is SegNeXt-B, requested a different model')

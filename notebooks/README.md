@@ -12,6 +12,7 @@ Chạy tại gốc repo. ZIP code được ghi vào `outputs/kaggle/`. Dùng `--
 
 | Hướng | Train GPU | Chấm số còn thiếu |
 | --- | --- | --- |
+| **SemSHADE v3.1 (Khung chính ~27M)** | [Ma trận 3×3 tự chứa code](semshade_v3/README.md) (`R50`, `B2`, `DINOv2-S`, 40e, 2.975 ảnh). Sinh lại bằng `python -m scripts.build_v3_notebooks --all`. Ưu tiên chạy `05`, `09`, `03`. | Mỗi notebook tự động chấm `Cityscapes val500` + `ACDC val406` + `MS-Flip TTA` (`EVAL_ON_PARTIAL=True`, khóa `SESSION_HOURS=9.5`). |
 | **DG dựa trên đặc trưng** | [Ma trận S0–S5 cho SegNeXt-B và SegFormer-B2](dg_research/README.md). Có thể chạy S4 và S5 song song với các lượt S0–S3 còn thiếu. | Notebook tự chấm ACDC sau epoch 20. Với kết quả train đã đủ, dùng [notebook chấm chung](dg_research/eval_research_acdc.ipynb). |
 | **B2 Style** | Bốn notebook tự nhúng code. Để sinh cả bốn với chế độ train sẵn, chạy `python -m scripts.build_gpu_notebooks --track b2-style --style-mode train_eval`. Gắn Cityscapes và ACDC. | Chọn `MODE='evaluate'` và gắn đúng kết quả train. SHADE cần checkpoint đã hoàn tất trước khi có điểm. [Hướng dẫn](../docs/B2_STYLE_TRAINING.md) |
 | **Foundation** | [DINOv2](foundation/08_foundation_dinov2.ipynb) và [CLIP](foundation/09_foundation_clip_text.ipynb) dùng `project-code-foundation.zip` và Cityscapes. DINOv2 đã có kết quả nội bộ. | [Chấm Foundation](foundation/eval_foundation_val.ipynb) dùng ZIP code, kết quả train, Cityscapes và ACDC. Áp dụng cho từng lượt đã đủ 20 epoch. |

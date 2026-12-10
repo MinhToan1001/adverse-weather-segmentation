@@ -6,22 +6,25 @@ Project nhận một ảnh đường phố và dự đoán một trong 19 lớp 
 
 **[Mở bảng kết quả chung](results/COMPARISON.md)** · [Bằng chứng theo đợt](results/README.md) · [Chọn notebook Kaggle](notebooks/README.md)
 
-**So sánh chính của báo cáo** thuộc hướng [DG dựa trên đặc trưng](notebooks/dg_research/README.md). Hai backbone kiểm chứng là SegNeXt-B và SegFormer-B2. Các lượt S0–S5 dùng chung trainer, Cityscapes train 2.975 ảnh, Cityscapes val500 để chọn best và ACDC val406 để chấm. S0 là đối chứng của từng chiến thuật. DeepLab là đối chứng tùy chọn cho S0–S3.
+**Hai hướng nghiên cứu chính của nhóm (cùng `Cityscapes train 2.975 ảnh` → `Cityscapes val500` → `ACDC val406`, 0 rò rỉ nhãn đích):**
+1. **[SemSHADE v3.1 — Ma trận 3×3 khớp tham số (~26.5M–27.4M)](notebooks/semshade_v3/README.md)** *(Toàn, 40 epoch, Sliding-Window FP32)*: so sánh công bằng 3 thế hệ kiến trúc cùng cỡ (`DeepLabV3+ R50 26.70M`, `SegFormer-B2 27.36M`, `DINOv2-S/14 + Freq-Rein 26.52M`) với chiến lược đề xuất **SemSHADE v3.1** (`+0` tham số thêm lúc test). Hiện đạt kết quả cao nhất toàn dự án: **`64.67%` ACDC val406** (`+2.37 pp`, 95% CI `[+1.24, +3.26]` so với baseline cùng tham số) và **`66.36%`** với Multi-Scale Flip TTA (`0h train`). [Xem bằng chứng chi tiết](results/semshade_v3_seed42/README.md) · [Bản Word tóm tắt cho nhóm](docs/Huong_dan_SemSHADE_v31_Gui_Nhom.docx)
+2. **[DG dựa trên đặc trưng (S0–S5)](notebooks/dg_research/README.md)** *(Khang, 20 epoch, whole-image `512×1024`)*: khảo sát căn chỉnh hiệp phương sai (S1), tương phản theo lớp (S2), trộn phổ Fourier (S4) và chưng cất DINOv2 (S5) trên `SegNeXt-B` (`~27.6M`) và `SegFormer-B2`. [Kết quả SegNeXt-B](results/dg_research_segnext_b_seed42/README.md)
 
 ## Thành viên mới bắt đầu từ đâu?
 
-1. **Xem chất lượng thực tế.** Bảng kết quả ghi riêng Cityscapes val500, validation nội bộ và ACDC val406. Mỗi dòng có nguồn để truy về log, cấu hình hoặc biên bản kiểm chứng.
-2. **Tìm đúng kiến trúc.** Mở [danh mục model](src/models/README.md) để tìm file SegFormer-B2, SegNeXt-B, DeepLabV3+–ResNet50 và các backbone trên nhánh thành viên.
-3. **Đọc luồng dùng chung.** Xem [đường đi của ảnh và mask](docs/READING_GUIDE.md) rồi đọc [quy ước dữ liệu](docs/DATA_CONTRACT.md). Tiền xử lý, loss, tối ưu, checkpoint và chỉ số nằm ngoài file kiến trúc.
-4. **Tiếp tục chạy GPU.** Dùng [ma trận notebook](notebooks/dg_research/README.md) để chọn đúng model và chiến thuật. Mỗi notebook chạy một lượt, lưu checkpoint và chấm ACDC bằng checkpoint đã chọn.
+1. **Xem chất lượng thực tế.** Mở [Bảng kết quả chung](results/COMPARISON.md) để xem toàn bộ chỉ số Cityscapes val500 và ACDC val406 của cả nhóm kèm đường dẫn xác minh SHA-256.
+2. **Tìm đúng kiến trúc.** Mở [danh mục model](src/models/README.md) để tìm `DINOv2-S/14 + Freq-Rein` (`src/models/dinov2_peft.py`), `SegFormer-B2`, `SegNeXt-B`, `DeepLabV3+–ResNet50`.
+3. **Đọc luồng dùng chung.** Xem [hướng dẫn SemSHADE v3.1](docs/SEMSHADE_V3_GUIDE.md), [đường đi của ảnh và mask](docs/READING_GUIDE.md) và [quy ước dữ liệu](docs/DATA_CONTRACT.md).
+4. **Tiếp tục chạy GPU.** Dùng [ma trận SemSHADE v3.1](notebooks/semshade_v3/README.md) (ưu tiên `05`, `09`, `03`) hoặc [ma trận DG dựa trên đặc trưng](notebooks/dg_research/README.md).
 
 ## Những lượt đã có kết quả
 
 | Nhóm | Bằng chứng |
 | --- | --- |
-| SegNeXt-B | Đủ S0, S1 và S2 trên Cityscapes val500 và ACDC val406. [Kết quả và đường học](results/dg_research_segnext_b_seed42/README.md) |
-| SegFormer-B2 | Có số liệu từ DG v2, các phép thử DG-02/04/05/09, đối chứng phong cách và gộp dự đoán. Các lượt B2 S0–S3 đang chờ số đo cùng quy trình với SegNeXt-B. [Danh mục kết quả](results/README.md) |
-| DINOv2 và CLIP | DINOv2 đã có hai lượt trên Cityscapes validation nội bộ. Các ô ACDC và hai lượt CLIP đang trống. [Notebook Foundation](notebooks/foundation/) · [Bằng chứng](results/foundation_dinov2_seed42/README.md) |
+| **SemSHADE v3.1 (26.5M–27.4M)** | Đã xác minh `r50_baseline` (`33.14%`), `b2_baseline` (`48.43%`), `dinov2s_baseline` (`62.31%`), ablation `v3.0` (`53.72%`), và **`dinov2s_semshade v3.1` (`64.67%` / MS-TTA `66.36%`)** kèm 95% Bootstrap CI. [Bằng chứng & SHA-256](results/semshade_v3_seed42/README.md) · [9 Notebook tự chứa](notebooks/semshade_v3/README.md) |
+| SegNeXt-B (S0–S2) | Đủ S0 (`56.85%`), S1 (`55.61%`) và S2 (`57.09%`) trên Cityscapes val500 và ACDC val406. [Kết quả và đường học](results/dg_research_segnext_b_seed42/README.md) |
+| SegFormer-B2 (v2 / Style) | Có số liệu từ DG v2, các phép thử DG-02/04/05/09, đối chứng phong cách (`51.13%`) và gộp dự đoán (`51.31%`). [Danh mục kết quả](results/README.md) |
+| Foundation (nhánh thử nghiệm 2.380 ảnh) | DINOv2-B/14 đã có hai lượt trên Cityscapes validation nội bộ (`2.380 ảnh / 20e`); các ô ACDC và CLIP đang trống. [Notebook Foundation](notebooks/foundation/) · [Bằng chứng](results/foundation_dinov2_seed42/README.md) |
 | Kết quả lưu trữ | Số liệu theo các cấu hình cũ, checkpoint công bố và các lượt từng dùng nhãn ACDC. [Bản ghi lịch sử](results/legacy/README.md) |
 
 ## Cấu trúc repo

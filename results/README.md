@@ -4,6 +4,7 @@
 
 ## Kết quả theo đợt
 
+- **SemSHADE v3.1 · Khớp tham số 3×3 (~26.5M–27.4M, Cityscapes train 2.975/val500, 40e, Sliding-Window).** Đã xác minh 3 baseline (`R50 33.14%`, `B2 48.43%`, `DINOv2-S 62.31%`), ablation `v3.0 (53.72%)` và **`SemSHADE v3.1 (64.67% / MS-TTA 66.36%)`** kèm 95% Paired Bootstrap CI. [Bằng chứng SemSHADE v3.1](semshade_v3_seed42/README.md) · [Ma trận 9 notebook](../notebooks/semshade_v3/README.md)
 - **DG dựa trên đặc trưng · Cityscapes train2.975/val500.** Đã lưu SegNeXt-B S0/S1/S2, gồm lịch học, checkpoint đã khóa dưới dạng metadata và chỉ số ACDC. [SegNeXt-B](dg_research_segnext_b_seed42/README.md) · [Ma trận notebook](../notebooks/dg_research/README.md)
 - **DG v2 · B2.** Bốn chiến thuật dùng 2.380 ảnh train và 595 ảnh validation nội bộ. [Điểm chọn checkpoint](dg_v2_seed42/README.md) · [Đánh giá ACDC](dg_v2_acdc_seed42/README.md)
 - **Các lượt kiểm thử B2 trên cùng đợt.** [DG-02 · Độ phân giải](dg02_resolution_seed42/README.md) · [DG-04 · Ngân hàng phong cách](dg04_acdc_seed42/README.md) · [DG-05 · Crop theo lớp](dg05_acdc_seed42/README.md) · [DG-09 · CE + Dice](dg09_acdc_seed42/README.md)

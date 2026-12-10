@@ -1,0 +1,640 @@
+# SemSHADE v3.1 Symmetric 3x3 Matched-Parameter Research Matrix (~26.5M-27.4M params)
+#
+# Strict factorial design across 3 architecture generations proving WHERE gains come from:
+#   Row 1: SegFormer-B2          (27.36M total / 27.36M trainable, Hierarchical ViT, ImageNet-1k)
+#          -> b2_baseline  ->  b2_shade_tuned  ->  b2_semshade   (+0 extra params, +0 external teacher!)
+#   Row 2: DINOv2-S/14+Freq-Rein (26.52M total /  4.46M trainable, Frozen VFM + PEFT, LVD-142M)
+#          -> dinov2s_baseline -> dinov2s_shade_tuned -> dinov2s_semshade (+0 extra params!)
+#   Row 3: DeepLabV3+ ResNet-50  (26.70M total / 26.70M trainable, Pure CNN, ImageNet-1k — original SHADE backbone)
+#          -> r50_baseline -> r50_shade_tuned -> r50_semshade (+0 extra params, +0 external teacher!)
+#
+# All 9 core arms share: full Cityscapes train (2,975 imgs), 40 epochs, eff_bs=8,
+# CE + 0.35 Dice, EMA (0.995), native-scale crop, sliding-window eval (short_edge=768),
+# and ZERO target access during training or checkpoint selection.
+#
+# v3.1 Calibrated fixes (from v3.0 Kaggle diagnostics):
+# - Mask-free physically-grounded adverse-weather augmentation (no GT-mask shortcut)
+# - Post-LayerNorm tap SHM on DINOv2 (preserves 100% of frozen LVD-142M backbone)
+# - Balanced sc_weight (0.20-0.25), T=1.0, confidence-gated EMA-SC, clean_loss_weight=0.65
+# - Gentle feature SHM (stage 0 only, blend 0.15-0.40, apply_prob=0.5) & moderate RCS (T=0.25, prob=0.35)
+# - Microbatch schedules so EVERY arm completes all 40 epochs + full eval inside ONE 12h Kaggle session.
+protocol: semshade_v3_source_only
+
+shared_preprocessing:
+  keep_aspect_ratio: true
+  image_interpolation: bilinear
+  mask_interpolation: nearest
+  mask_padding: 255
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+source_style_baseline:
+  brightness: [0.65, 1.35]
+  contrast: [0.65, 1.35]
+  saturation: [0.55, 1.45]
+  gamma: [0.70, 1.55]
+  blur_radius: [0.0, 0.8]
+  noise_std: [0.0, 0.012]
+
+arms:
+  # ============================================================================
+  # ROW 1: SegFormer-B2 (27.36M total / 27.36M trainable, ImageNet-1k ONLY)
+  # ============================================================================
+  b2_baseline:
+    role: "Row 1 / Col 1: Source-Only ERM Baseline (SegFormer-B2, 27.36M, 40e)"
+    model:
+      name: segformer_b2
+      num_labels: 19
+      initialization: imagenet_encoder
+    data:
+      image_size: [512, 1024]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.25
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 2
+      gradient_accumulation_steps: 4
+      drop_last: true
+      num_workers: 2
+      lr: 0.00006
+      weight_decay: 0.01
+      head_lr_multiplier: 10.0
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: baseline
+      paired_view: false
+      shm_mode: none
+      use_haar: false
+      optical_weather: false
+      use_rcs: false
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: none
+      sc_weight: 0.0
+      rc_kind: none
+      rc_weight: 0.0
+    eval:
+      sliding_window: true
+      window_hw: [512, 1024]
+      stride_hw: [384, 512]
+      short_edge: 768
+
+  b2_shade_tuned:
+    role: "Row 1 / Col 2: Tuned SHADE v3.1 on SegFormer-B2 (27.36M, +0 params, ImageNet-1k only)"
+    model:
+      name: segformer_b2
+      num_labels: 19
+      initialization: imagenet_encoder
+    data:
+      image_size: [512, 1024]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.25
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 2
+      gradient_accumulation_steps: 4
+      drop_last: true
+      num_workers: 2
+      lr: 0.00006
+      weight_decay: 0.01
+      head_lr_multiplier: 10.0
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: shade_tuned
+      paired_view: true
+      microbatch_schedule: mixed_4
+      clean_loss_weight: 0.65
+      shm_mode: global_shm
+      shm_stages: [0]
+      shm_blend_range: [0.15, 0.40]
+      shm_prob: 0.5
+      shm_extrapolate: 0.10
+      use_haar: false
+      optical_weather: false
+      use_rcs: false
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: jsd
+      sc_weight: 0.25
+      sc_warmup_epochs: 5
+      rc_kind: imagenet_cosine
+      rc_weight: 0.05
+    eval:
+      sliding_window: true
+      window_hw: [512, 1024]
+      stride_hw: [384, 512]
+      short_edge: 768
+
+  b2_semshade:
+    role: "Row 1 / Col 3: Proposed SemSHADE v3.1 on SegFormer-B2 (27.36M, +0 params, +0 external teacher)"
+    model:
+      name: segformer_b2
+      num_labels: 19
+      initialization: imagenet_encoder
+    data:
+      image_size: [512, 1024]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.25
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 2
+      gradient_accumulation_steps: 4
+      drop_last: true
+      num_workers: 2
+      lr: 0.00006
+      weight_decay: 0.01
+      head_lr_multiplier: 10.0
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: semshade
+      paired_view: true
+      microbatch_schedule: mixed_4
+      clean_loss_weight: 0.65
+      shm_mode: cc_shm
+      shm_stages: [0]
+      shm_blend_range: [0.15, 0.40]
+      shm_prob: 0.5
+      shm_extrapolate: 0.10
+      use_haar: true
+      optical_weather: true
+      use_rcs: true
+      rcs_temperature: 0.25
+      rcs_prob: 0.35
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: ema_kl
+      sc_weight: 0.20
+      sc_warmup_epochs: 5
+      sc_temperature: 1.0
+      sc_class_balanced: false
+      sc_conf_threshold: 0.5
+      rc_kind: imagenet_cosine
+      rc_weight: 0.05
+    eval:
+      sliding_window: true
+      window_hw: [512, 1024]
+      stride_hw: [384, 512]
+      short_edge: 768
+
+  # ============================================================================
+  # ROW 2: DINOv2-S/14 + Freq-Rein (26.52M total / 4.46M trainable, LVD-142M)
+  # ============================================================================
+  dinov2s_baseline:
+    role: "Row 2 / Col 1: Source-Only ERM Baseline (DINOv2-S/14 + Freq-Rein, 26.52M total / 4.46M train)"
+    model:
+      name: dinov2_s_rein
+      num_labels: 19
+      initialization: vfm_pretrained
+      backbone_id: facebook/dinov2-small
+      freeze_backbone: true
+      rein_tokens: 48
+      rein_rank: 16
+      decoder_dim: 256
+      use_haar_gate: true
+    data:
+      image_size: [518, 518]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.5
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 4
+      gradient_accumulation_steps: 2
+      drop_last: true
+      num_workers: 2
+      lr: 0.0002
+      weight_decay: 0.01
+      head_lr_multiplier: 2.5
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: baseline
+      paired_view: false
+      shm_mode: none
+      use_haar: false
+      optical_weather: false
+      use_rcs: false
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: none
+      sc_weight: 0.0
+      rc_kind: none
+      rc_weight: 0.0
+    eval:
+      sliding_window: true
+      window_hw: [518, 518]
+      stride_hw: [344, 344]
+      short_edge: 768
+
+  dinov2s_shade_tuned:
+    role: "Row 2 / Col 2: Tuned SHADE v3.1 on DINOv2-S/14 + Freq-Rein (26.52M, +0 params, Post-LN SHM + self-RC)"
+    model:
+      name: dinov2_s_rein
+      num_labels: 19
+      initialization: vfm_pretrained
+      backbone_id: facebook/dinov2-small
+      freeze_backbone: true
+      rein_tokens: 48
+      rein_rank: 16
+      decoder_dim: 256
+      use_haar_gate: true
+    data:
+      image_size: [518, 518]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.5
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 4
+      gradient_accumulation_steps: 2
+      drop_last: true
+      num_workers: 2
+      lr: 0.0002
+      weight_decay: 0.01
+      head_lr_multiplier: 2.5
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: shade_tuned
+      paired_view: true
+      microbatch_schedule: all_paired
+      clean_loss_weight: 0.65
+      shm_mode: global_shm
+      shm_stages: [0]
+      shm_blend_range: [0.15, 0.40]
+      shm_prob: 0.5
+      shm_extrapolate: 0.10
+      use_haar: false
+      optical_weather: false
+      use_rcs: false
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: jsd
+      sc_weight: 0.25
+      sc_warmup_epochs: 5
+      rc_kind: self_vfm_cosine
+      rc_weight: 0.05
+    eval:
+      sliding_window: true
+      window_hw: [518, 518]
+      stride_hw: [344, 344]
+      short_edge: 768
+
+  dinov2s_semshade:
+    role: "Row 2 / Col 3: Proposed SemSHADE v3.1 on DINOv2-S/14 + Freq-Rein (26.52M, +0 params, Post-LN CC-SHM + self-RC)"
+    model:
+      name: dinov2_s_rein
+      num_labels: 19
+      initialization: vfm_pretrained
+      backbone_id: facebook/dinov2-small
+      freeze_backbone: true
+      rein_tokens: 48
+      rein_rank: 16
+      decoder_dim: 256
+      use_haar_gate: true
+    data:
+      image_size: [518, 518]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.5
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 4
+      gradient_accumulation_steps: 2
+      drop_last: true
+      num_workers: 2
+      lr: 0.0002
+      weight_decay: 0.01
+      head_lr_multiplier: 2.5
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: semshade
+      paired_view: true
+      microbatch_schedule: all_paired
+      clean_loss_weight: 0.65
+      shm_mode: cc_shm
+      shm_stages: [0]
+      shm_blend_range: [0.15, 0.40]
+      shm_prob: 0.5
+      shm_extrapolate: 0.10
+      use_haar: true
+      optical_weather: true
+      use_rcs: true
+      rcs_temperature: 0.25
+      rcs_prob: 0.35
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: ema_kl
+      sc_weight: 0.20
+      sc_warmup_epochs: 5
+      sc_temperature: 1.0
+      sc_class_balanced: false
+      sc_conf_threshold: 0.5
+      rc_kind: self_vfm_cosine
+      rc_weight: 0.05
+    eval:
+      sliding_window: true
+      window_hw: [518, 518]
+      stride_hw: [344, 344]
+      short_edge: 768
+
+  # ============================================================================
+  # ROW 3: DeepLabV3+ ResNet-50 (26.70M total / 26.70M trainable, Pure CNN)
+  # Exact backbone family of the original SHADE paper (Zhao et al., ECCV 2022)
+  # ============================================================================
+  r50_baseline:
+    role: "Row 3 / Col 1: Source-Only ERM Baseline (DeepLabV3+ ResNet-50, 26.70M, 40e)"
+    model:
+      name: deeplabv3plus_resnet50
+      num_labels: 19
+      initialization: imagenet_encoder
+    data:
+      image_size: [512, 1024]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.25
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 4
+      gradient_accumulation_steps: 2
+      drop_last: true
+      num_workers: 2
+      lr: 0.0001
+      weight_decay: 0.01
+      head_lr_multiplier: 10.0
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: baseline
+      paired_view: false
+      shm_mode: none
+      use_haar: false
+      optical_weather: false
+      use_rcs: false
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: none
+      sc_weight: 0.0
+      rc_kind: none
+      rc_weight: 0.0
+    eval:
+      sliding_window: true
+      window_hw: [512, 1024]
+      stride_hw: [384, 512]
+      short_edge: 768
+
+  r50_shade_tuned:
+    role: "Row 3 / Col 2: Tuned SHADE v3.1 on DeepLabV3+ ResNet-50 (26.70M, +0 params, ECCV 2022 backbone)"
+    model:
+      name: deeplabv3plus_resnet50
+      num_labels: 19
+      initialization: imagenet_encoder
+    data:
+      image_size: [512, 1024]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.25
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 4
+      gradient_accumulation_steps: 2
+      drop_last: true
+      num_workers: 2
+      lr: 0.0001
+      weight_decay: 0.01
+      head_lr_multiplier: 10.0
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: shade_tuned
+      paired_view: true
+      microbatch_schedule: alternating_2
+      clean_loss_weight: 0.65
+      shm_mode: global_shm
+      shm_stages: [0]
+      shm_blend_range: [0.15, 0.40]
+      shm_prob: 0.5
+      shm_extrapolate: 0.10
+      use_haar: false
+      optical_weather: false
+      use_rcs: false
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: jsd
+      sc_weight: 0.25
+      sc_warmup_epochs: 5
+      rc_kind: imagenet_cosine
+      rc_weight: 0.05
+    eval:
+      sliding_window: true
+      window_hw: [512, 1024]
+      stride_hw: [384, 512]
+      short_edge: 768
+
+  r50_semshade:
+    role: "Row 3 / Col 3: Proposed SemSHADE v3.1 on DeepLabV3+ ResNet-50 (26.70M, +0 params, +0 external teacher)"
+    model:
+      name: deeplabv3plus_resnet50
+      num_labels: 19
+      initialization: imagenet_encoder
+    data:
+      image_size: [512, 1024]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.25
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 4
+      gradient_accumulation_steps: 2
+      drop_last: true
+      num_workers: 2
+      lr: 0.0001
+      weight_decay: 0.01
+      head_lr_multiplier: 10.0
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: semshade
+      paired_view: true
+      microbatch_schedule: alternating_2
+      clean_loss_weight: 0.65
+      shm_mode: cc_shm
+      shm_stages: [0]
+      shm_blend_range: [0.15, 0.40]
+      shm_prob: 0.5
+      shm_extrapolate: 0.10
+      use_haar: true
+      optical_weather: true
+      use_rcs: true
+      rcs_temperature: 0.25
+      rcs_prob: 0.35
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: ema_kl
+      sc_weight: 0.20
+      sc_warmup_epochs: 5
+      sc_temperature: 1.0
+      sc_class_balanced: false
+      sc_conf_threshold: 0.5
+      rc_kind: imagenet_cosine
+      rc_weight: 0.05
+    eval:
+      sliding_window: true
+      window_hw: [512, 1024]
+      stride_hw: [384, 512]
+      short_edge: 768
+
+  # ============================================================================
+  # OPTIONAL BONUS ABLATION (not in core 9-arm 3x3 matrix):
+  # Cross-model training-only DINOv2-S relational distillation into SegFormer-B2
+  # ============================================================================
+  b2_semshade_vfmrc:
+    role: "Optional Ablation: SemSHADE v3.1 + Training-Only DINOv2-S Relational RC on SegFormer-B2 (27.36M test)"
+    model:
+      name: segformer_b2
+      num_labels: 19
+      initialization: imagenet_encoder
+    data:
+      image_size: [512, 1024]
+      augment:
+        min_scale: 0.5
+        max_scale: 1.25
+        horizontal_flip: 0.5
+        native_scale_crop: true
+    train:
+      epochs: 40
+      batch_size: 2
+      gradient_accumulation_steps: 4
+      drop_last: true
+      num_workers: 2
+      lr: 0.00006
+      weight_decay: 0.01
+      head_lr_multiplier: 10.0
+      poly_power: 0.9
+      warmup_steps: 300
+      amp: true
+      amp_dtype: float16
+      eval_every: 5
+      val_batch_size: 4
+    loss:
+      name: ce_dice
+      dice_weight: 0.35
+    method:
+      kind: semshade_vfmrc
+      paired_view: true
+      microbatch_schedule: mixed_4
+      clean_loss_weight: 0.65
+      shm_mode: cc_shm
+      shm_stages: [0]
+      shm_blend_range: [0.15, 0.40]
+      shm_prob: 0.5
+      shm_extrapolate: 0.10
+      use_haar: true
+      optical_weather: true
+      use_rcs: true
+      rcs_temperature: 0.25
+      rcs_prob: 0.35
+      use_ema: true
+      ema_decay: 0.995
+      sc_mode: ema_kl
+      sc_weight: 0.20
+      sc_warmup_epochs: 5
+      sc_temperature: 1.0
+      sc_class_balanced: false
+      sc_conf_threshold: 0.5
+      rc_kind: dinov2_relational
+      rc_backbone: facebook/dinov2-small
+      rc_weight: 0.10
+    eval:
+      sliding_window: true
+      window_hw: [512, 1024]
+      stride_hw: [384, 512]
+      short_edge: 768

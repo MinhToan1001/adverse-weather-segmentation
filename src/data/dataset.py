@@ -19,6 +19,7 @@ class ManifestSegmentationDataset(Dataset):
     def __init__(
         self, manifest, image_size=(512, 1024), training=False, augment=None,
         native_labels=False, preprocessing=None, seed=0, allow_target_train=False, paired_style=None,
+        optical_weather=None,
     ):
         self.items = read_manifest(manifest, allow_target_train=allow_target_train)
         self.preprocessor = ImagePreprocessor(image_size, preprocessing)
@@ -35,13 +36,25 @@ class ManifestSegmentationDataset(Dataset):
             if not training or any(r['domain'] != 'cityscapes' or r['split'] != 'train' for r in self.items):
                 raise ValueError('Paired style requires Cityscapes train only')
             self.source_style = SourceStyle(paired_style)
+        self.optical_weather = None
+        if optical_weather is not None:
+            from src.data.augmentations.optical_weather import OpticalGroupWeatherAug
+            if not training or any(r["domain"] not in {"cityscapes", "synthetic"} or r["split"] != "train" for r in self.items):
+                raise ValueError("OpticalGroupWeatherAug requires source train only")
+            if isinstance(optical_weather, OpticalGroupWeatherAug):
+                self.optical_weather = optical_weather
+            elif isinstance(optical_weather, dict):
+                self.optical_weather = OpticalGroupWeatherAug(**optical_weather)
+            else:
+                self.optical_weather = OpticalGroupWeatherAug()
         self.augment = augment or {}
-        unknown = set(self.augment) - {"min_scale", "max_scale", "horizontal_flip", "gamma_darkening", "photometric", "class_aware_crop", "weather"}
+        unknown = set(self.augment) - {"min_scale", "max_scale", "horizontal_flip", "gamma_darkening", "photometric", "class_aware_crop", "weather", "native_scale_crop"}
         if unknown:
             raise ValueError(f"Unknown augmentation options: {sorted(unknown)}")
         self.min_scale = float(self.augment.get("min_scale", 0.5))
         self.max_scale = float(self.augment.get("max_scale", 2.0))
         self.flip_probability = float(self.augment.get("horizontal_flip", 0.5))
+        self.native_scale_crop = bool(self.augment.get("native_scale_crop", False))
         if not all(math.isfinite(value) for value in (self.min_scale, self.max_scale, self.flip_probability)):
             raise ValueError("Augmentation values must be finite")
         if not 0 < self.min_scale <= self.max_scale or not 0 <= self.flip_probability <= 1:
@@ -84,8 +97,11 @@ class ManifestSegmentationDataset(Dataset):
             label_canvas.paste(mask.resize((width, height), Image.Resampling.NEAREST), (left, top))
             return self.preprocessor.fit_image(image), label_canvas
 
-        scale = min(target_w / source_w, target_h / source_h)
-        scale *= random.uniform(self.min_scale, self.max_scale)
+        if self.native_scale_crop:
+            scale = random.uniform(self.min_scale, self.max_scale)
+        else:
+            scale = min(target_w / source_w, target_h / source_h)
+            scale *= random.uniform(self.min_scale, self.max_scale)
         resized_w = max(1, round(source_w * scale))
         resized_h = max(1, round(source_h * scale))
         image = image.resize((resized_w, resized_h), Image.Resampling.BILINEAR)
@@ -160,7 +176,11 @@ class ManifestSegmentationDataset(Dataset):
         if weather_sample is not None:
             result['condition_labels'] = torch.tensor(weather_sample.condition_id, dtype=torch.long)
             result['weather_severity'] = torch.tensor(weather_sample.severity, dtype=torch.long)
-        if self.source_style is not None:
+        if self.optical_weather is not None:
+            styled_img, weather_mode = self.optical_weather.apply(image, mask, self.seed, self.epoch, idx)
+            result["styled_pixel_values"] = self.preprocessor.to_tensor(styled_img)
+            result["weather_mode"] = weather_mode
+        elif self.source_style is not None:
             # The clean PIL image already underwent the final crop/pad/flip.
             # RGB-only styling cannot change geometry or the shared mask.
             styled = self.source_style.apply(image, self.seed, self.epoch, idx)

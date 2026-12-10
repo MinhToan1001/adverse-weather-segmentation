@@ -1,0 +1,6 @@
+arm,description,params_total,params_trainable,extra_train_params,external_teacher,epochs,best_epoch,train_hours,peak_vram_gb,city_val500,acdc_val406,acdc_fog,acdc_night,acdc_rain,acdc_snow,acdc_night_sky,acdc_snow_terrain,acdc_mstta,ece_acdc,ece_night,fps
+r50_baseline,DeepLabV3+ ResNet-50 (v3.1 ERM Baseline),26695619,26695619,0,none,40,40,3.56,4.81,76.48,33.14,54.45,13.5,39.28,36.68,0.85,1.53,35.36,0.1434,0.3264,14.99
+b2_baseline,SegFormer-B2 (v3 ERM Baseline),27361235,27361235,0,none,40,35,6.09,5.71,78.64,48.43,65.38,24.68,54.31,50.07,3.08,2.26,,0.1138,0.2931,7.39
+dinov2s_baseline,DINOv2-S/14 + Freq-Rein (v3 ERM Baseline),26518035,4461459,0,none,40,30,3.55,3.0,79.54,62.31,74.07,41.79,64.64,67.33,24.19,46.45,,0.0568,0.1644,17.66
+dinov2s_semshade_v30,DINOv2-S/14 + SemSHADE v3.0 (over-regularized ablation),26518035,4461459,0,none,40,30,6.48,5.18,69.21,53.72,67.78,34.35,53.66,58.85,1.21,22.69,,0.0598,0.2007,16.47
+dinov2s_semshade_v31,DINOv2-S/14 + SemSHADE v3.1 (calibrated proposed),26518035,4461459,0,none,40,38,6.28,5.17,79.96,64.67,76.4,43.41,66.5,68.14,3.92,47.54,66.36,0.0614,0.1953,16.12

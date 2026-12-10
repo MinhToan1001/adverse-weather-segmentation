@@ -86,11 +86,13 @@ class DeepLabV3PlusResNet50(nn.Module):
         self.decode_head = nn.Sequential(separable_conv(256 + 48, 256),
                                          separable_conv(256, 256), nn.Conv2d(256, 19, 1))
 
-    def forward(self, pixel_values, labels=None, return_features=False):
+    def forward(self, pixel_values, labels=None, return_features=False, output_hidden_states=False, return_dict=True):
         encoder = self.encoder
         x = encoder.maxpool(encoder.relu(encoder.bn1(encoder.conv1(pixel_values))))
         low = encoder.layer1(x)
-        high = encoder.layer4(encoder.layer3(encoder.layer2(low)))
+        c2 = encoder.layer2(low)
+        c3 = encoder.layer3(c2)
+        high = encoder.layer4(c3)
         context = F.interpolate(self.aspp(high), low.shape[-2:], mode='bilinear', align_corners=False)
         decoder_input = torch.cat([context, self.low_projection(low)], dim=1)
         if return_features:
@@ -103,8 +105,13 @@ class DeepLabV3PlusResNet50(nn.Module):
             # Compatibility only. Research training computes the selected loss outside the model.
             values = F.interpolate(logits, labels.shape[-2:], mode='bilinear', align_corners=False)
             loss = F.cross_entropy(values, labels, ignore_index=255)
-        return SemanticSegmenterOutput(loss=loss, logits=logits,
-                                       hidden_states=(low, decoder) if return_features else None)
+        if return_features:
+            hidden_out = (low, decoder)
+        elif output_hidden_states:
+            hidden_out = (low, c2, c3, high)
+        else:
+            hidden_out = None
+        return SemanticSegmenterOutput(loss=loss, logits=logits, hidden_states=hidden_out)
 
     def is_head_parameter(self, name):
         return not name.startswith('encoder.')

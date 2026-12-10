@@ -1,0 +1,84 @@
+{
+  "protocol": "semshade_v3_source_only",
+  "seed": 42,
+  "train_images": 2975,
+  "val_images": 500,
+  "target_data_access": "none",
+  "runs": {
+    "r50_baseline": {
+      "weights_sha256": "4c5a05e0be907042d51ba7adcc993935590af5f3f399e597983370575f9de341",
+      "config_sha256": "b25ab800c87040519bac8973c3a6e3fee9dbaa708440209dac7b2a3afaba8828",
+      "epochs_completed": 40,
+      "checkpoint_kind": "best",
+      "parameters": {
+        "total": 26695619,
+        "trainable": 26695619
+      },
+      "extra_train_only_params": 0,
+      "external_teacher": "none",
+      "city_val500": 76.48,
+      "acdc_val406": 33.14,
+      "acdc_mstta": 35.36
+    },
+    "b2_baseline": {
+      "weights_sha256": "3344c27f633686880891398e7be77c792742bd7cf8ed9ba1cdd4fde0030a2614",
+      "config_sha256": "7d2aca1970c854c94accdf1aabcb02f59a1e94481fa186ac3c23cd914b6f7927",
+      "epochs_completed": 40,
+      "checkpoint_kind": "best",
+      "parameters": {
+        "total": 27361235,
+        "trainable": 27361235
+      },
+      "extra_train_only_params": 0,
+      "external_teacher": "none",
+      "city_val500": 78.64,
+      "acdc_val406": 48.43,
+      "acdc_mstta": null
+    },
+    "dinov2s_baseline": {
+      "weights_sha256": "b3d161f1413c5480f905cb543aa4affe6c55954b5a7bab96f4401f78516400aa",
+      "config_sha256": "57ffa27976f830ccaaebd85905d862b2ed1e41dbc170477fbd86359b3c35ae34",
+      "epochs_completed": 40,
+      "checkpoint_kind": "best",
+      "parameters": {
+        "total": 26518035,
+        "trainable": 4461459
+      },
+      "extra_train_only_params": 0,
+      "external_teacher": "none",
+      "city_val500": 79.54,
+      "acdc_val406": 62.31,
+      "acdc_mstta": null
+    },
+    "dinov2s_semshade_v30": {
+      "weights_sha256": "2a33c0d7bbfd18d180cbc267db7d8bfd844616a07b491d92adc2fec4c6668825",
+      "config_sha256": "57ffa27976f830ccaaebd85905d862b2ed1e41dbc170477fbd86359b3c35ae34",
+      "epochs_completed": 40,
+      "checkpoint_kind": "best",
+      "parameters": {
+        "total": 26518035,
+        "trainable": 4461459
+      },
+      "extra_train_only_params": 0,
+      "external_teacher": "none",
+      "city_val500": 69.21,
+      "acdc_val406": 53.72,
+      "acdc_mstta": null
+    },
+    "dinov2s_semshade_v31": {
+      "weights_sha256": "30a0436ede7407d92789bf06021c3d1c8a0b03d57a3717a56e8dd20d3bf6bad1",
+      "config_sha256": "57ffa27976f830ccaaebd85905d862b2ed1e41dbc170477fbd86359b3c35ae34",
+      "epochs_completed": 40,
+      "checkpoint_kind": "best",
+      "parameters": {
+        "total": 26518035,
+        "trainable": 4461459
+      },
+      "extra_train_only_params": 0,
+      "external_teacher": "none",
+      "city_val500": 79.96,
+      "acdc_val406": 64.67,
+      "acdc_mstta": 66.36
+    }
+  }
+}
