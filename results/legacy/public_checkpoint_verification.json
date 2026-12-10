@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "archive_sha256": "dafa11bc48d771457c4374027581ba35a0f14cbecf91472b84b1471a6fd61013",
+  "source_files_verified": 128,
+  "confusions_recomputed": 1770,
+  "unique_local_gt_masks_checked": 590,
+  "all_six_evaluations_complete": true,
+  "training_histories_found": 0,
+  "benchmark_only": true,
+  "consumed_suite_seconds": 1776.572706245,
+  "estimated_epoch_seconds": 1544.6455043838491,
+  "estimated_original_four_arm_minimum_hours": 9.834944188663462,
+  "original_budget_hours": 8,
+  "limitations": [
+    "Internal dev and source train-monitor, not official-val/test.",
+    "Public pretraining/recipes differ; not capacity-only causality.",
+    "ECE checked from reported bins, not regenerated from raw confidences.",
+    "Grouped CI does not replace independent seeds."
+  ]
+}

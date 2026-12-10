@@ -1,0 +1,10 @@
+{
+  "status": "training_complete",
+  "model": "segnext_b",
+  "strategy": "s1",
+  "seed": 42,
+  "completed_epochs": 20,
+  "planned_epochs": 20,
+  "target_data_access": "none",
+  "elapsed_seconds": 24022.412446061
+}

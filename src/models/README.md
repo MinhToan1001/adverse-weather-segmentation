@@ -1,14 +1,12 @@
-# Kiến trúc model
+# Kiến trúc mô hình
 
-| Vai trò hiện tại | File | Tham số |
-| --- | --- | ---: |
-| B2, model chính | [segformer_b2.py](segformer_b2.py) | 27.361.235 |
-| DeepLabV3+ ResNet50, model so sánh, chưa có full GPU DG run | [deeplabv3plus_resnet50.py](deeplabv3plus_resnet50.py) | 26.695.619 |
-| B0, lịch sử và control cho K1/K2 | [legacy/segformer_b0.py](legacy/segformer_b0.py) | 3.719.027 |
-| WeatherSeg-B0, K2 thử nghiệm: FiLM bốn stage + head điều kiện | [proposed/weatherseg_b0.py](proposed/weatherseg_b0.py) | 3.817.720 |
+| Mô hình | Triển khai | Kết quả |
+| --- | --- | --- |
+| SegFormer-B2 · MiT-B2 | [segformer_b2.py](segformer_b2.py) | [Bảng chung](../../results/COMPARISON.md) |
+| SegNeXt-B · MSCAN-B | [segnext_b.py](segnext_b.py) | [S0/S1/S2](../../results/dg_research_segnext_b_seed42/README.md) |
+| DeepLabV3+ · ResNet50 | [deeplabv3plus_resnet50.py](deeplabv3plus_resnet50.py) | [DG v1](../../results/dg_evaluation_seed42/README.md) |
+| SegFormer-B0 · MiT-B0 | [legacy/segformer_b0.py](legacy/segformer_b0.py) | [B0 K1/K2](../../results/cv_comparison_seed42/README.md) |
+| DINOv2 ViT-B/14 và CLIP ViT-B/16 | [Module Foundation trên nhánh Quỳnh](https://github.com/MinhToan1001/adverse-weather-segmentation/tree/deeed5167b9a878fa9e4aa839d9a5d0e5480d9d1/src/foundation) | [Kết quả DINOv2 và thiết kế CLIP](../../results/foundation_dinov2_seed42/README.md) |
+| Mask2Former · Swin-Tiny | Checkpoint công bố, kiểm thử lịch sử | [Bằng chứng](../../results/legacy/README.md) |
 
-[registry.py](registry.py) chọn kiến trúc, xác minh pretrained và nạp checkpoint. [segformer.py](segformer.py) giữ các helper chung. Mỗi model trả logits 19 lớp; loss, dữ liệu, optimizer và evaluation nằm ở module dùng chung, không copy vào từng model.
-
-B2 tái sử dụng các khối encoder/decoder Transformers với class/config/forward riêng. DeepLab dùng backbone TorchVision ResNet50, separable ASPP/decoder, output stride 16. Đây là triển khai dựa trên kiến trúc đã công bố, không phải model mới do đồ án phát minh. [Nguồn và giấy phép](../../THIRD_PARTY_NOTICES.md).
-
-B0 không nằm trong cohort B2/DeepLab. Thí nghiệm K1/K2 có notebook/launcher riêng, dùng B0 làm control và WeatherSeg-B0 làm mô hình đề xuất. [Hướng dẫn train](../../docs/K2_TRAINING.md). Loader và test hồi quy vẫn hỗ trợ checkpoint cũ; [lý do giữ legacy](legacy/README.md).
+[registry.py](registry.py) chọn kiến trúc, xác minh khởi tạo và nạp checkpoint của các model local. [segformer.py](segformer.py) giữ helper dùng chung cho họ SegFormer. Mỗi model local trả logits cho 19 lớp. Tiền xử lý, loss, tối ưu và đánh giá nằm trong các module dùng chung. [Nguồn code và giấy phép](../../THIRD_PARTY_NOTICES.md)

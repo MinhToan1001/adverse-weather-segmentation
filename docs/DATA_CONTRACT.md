@@ -1,4 +1,4 @@
-# Quy ước dữ liệu hiện hành
+# Quy ước dữ liệu
 
 ## Split và quyền sử dụng
 
@@ -6,11 +6,13 @@
 | --- | ---: | --- |
 | Cityscapes official train | 2.975 | Học, tạo style nguồn |
 | Cityscapes official val | 500 | Chọn best, theo dõi loss/mIoU |
-| ACDC official val | 406 | Đánh giá sau khi khóa sáu candidate |
+| ACDC official val | 406 | Đánh giá sau khi khóa checkpoint của từng lượt |
 
 ACDC val gồm fog 100, night 106, rain 100, snow 100. Không dùng ACDC train, ảnh reference, nhãn, style statistics, pseudo-labels hoặc batch statistics để học/chọn model. Cityscapes val là tập chọn model, không phải kiểm thử độc lập.
 
-Split Cityscapes fit2787/monitor188 và ACDC fit1198/dev402 chỉ xuất hiện ở [kết quả lịch sử](../results/README.md), không dùng trong suite DG. ACDC từng được xem trong phát triển nên phải khai báo giới hạn khi báo cáo kết quả mới.
+Nghiên cứu DG ba kiến trúc và DG v1 dùng split chính thức Cityscapes 2.975/500. DG v2, B2 Style và Foundation chia Cityscapes train theo thành phố thành 2.380 ảnh train và 595 ảnh validation nội bộ. Các lượt supervised lưu trữ dùng Cityscapes 2.787/188 và ACDC 1.198/402 tùy thí nghiệm. [Bảng kết quả và chú giải](../results/COMPARISON.md)
+
+Nhóm đã xem ACDC validation trong quá trình phát triển. Khi báo cáo, ghi rõ các phép đo là validation và dữ liệu mỗi lượt đã sử dụng.
 
 ## Cấu trúc local
 

@@ -1,6 +1,6 @@
 # Notebook lịch sử
 
-Các notebook style nằm ở thư mục [notebooks](../notebooks/README.md). Các phép thử DG v2 có notebook đã chạy trong [dg_followups](../notebooks/README.md#notebook-kiểm-thử-dg-v2).
+Các notebook style nằm ở thư mục [notebooks](../notebooks/README.md). Các phép thử DG v2 có notebook đã chạy trong [dg_followups](../notebooks/dg_followups/).
 Code và kết quả K1/K2, DG-v1, DG-v2 weighting và pilot cũ vẫn nằm trong scripts/,
 src/, results/ và lịch sử Git. Không xóa checkpoint hoặc output trên Kaggle.
 

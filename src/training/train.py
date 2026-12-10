@@ -219,14 +219,14 @@ def validate_target_pilot(train_rows, dev_rows, num_labels):
         raise ValueError("Supervised ACDC fit/dev video groups overlap")
 
 
-def main():
+def main(argv=None, on_epoch_committed=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--resume", help="Resume from a checkpoint directory saved by this trainer")
     parser.add_argument('--allow-supervised-acdc', action='store_true',
                         help='Historical supervised experiment only; incompatible with DG')
     parser.add_argument("--stop-after-epoch", type=int, help="Save and stop after this epoch while preserving the original scheduler horizon")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.stop_after_epoch is not None and args.stop_after_epoch < 1:
         raise ValueError("stop-after-epoch must be positive")
 
@@ -246,10 +246,11 @@ def main():
     replay = protocol == "supervised_acdc_replay"
     target_training = protocol in {"supervised_acdc", "supervised_acdc_replay"}
     dg_settings = cfg.get('dg')
+    feature_settings = cfg.get('research_dg')
     condition_training = cfg.get('condition_training', False)
     if not isinstance(condition_training, bool):
         raise ValueError('condition_training must be a boolean')
-    if condition_training and (target_training or dg_settings is not None
+    if condition_training and (target_training or dg_settings is not None or feature_settings is not None
             or cfg['model'].get('name') != 'weatherseg_b0'
             or 'weather' not in cfg['data'].get('augment', {})):
         raise ValueError('K2 auxiliary training requires source-only WeatherSeg-B0 and labeled synthetic conditions')
@@ -275,6 +276,10 @@ def main():
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if feature_settings is not None:
+        if device.type != 'cuda':
+            raise ValueError('Enable GPU for the feature-study training run')
+        from src.training.research_dg import backward_feature_batch, feature_epoch_report
     if cfg.get('training_policy') == 'supervised_comparison_20e_v1':
         if cfg['train']['epochs'] != 20 or cfg.get('early_stopping'):
             raise ValueError('Research comparisons require20 epochs without early stopping')
@@ -294,7 +299,7 @@ def main():
         preprocessing=cfg["data"].get("preprocessing"),
         seed=seed,
         allow_target_train=target_training,
-        paired_style=dg_settings['source_style'] if dg_settings else None,
+        paired_style=(feature_settings or dg_settings or {}).get('source_style'),
     )
     val = ManifestSegmentationDataset(
         cfg["data"]["val_manifest"],
@@ -432,7 +437,11 @@ def main():
         state_path = Path(args.resume) / "training_state.pt"
         if not state_path.is_file():
             raise FileNotFoundError(f"Resume state not found: {state_path}")
-        state = torch.load(state_path, map_location="cpu", weights_only=False)
+        if feature_settings is not None:
+            from src.utils.artifacts import load_training_state
+            state = load_training_state(state_path)
+        else:
+            state = torch.load(state_path, map_location="cpu", weights_only=False)
         comparable = lambda config: {key: value for key, value in config.items() if key != "output_dir"}
         if "config" not in state or comparable(state["config"]) != comparable(cfg):
             raise ValueError("Resume requires the original config and scheduler horizon; legacy state has no verified config")
@@ -516,7 +525,14 @@ def main():
                         crop_exposure['pixels'][chosen] += pixels
             group_start = (step // accumulation) * accumulation
             group_size = min(accumulation, epoch_batches - group_start)
-            if dg_settings is not None:
+            if feature_settings is not None:
+                info = backward_feature_batch(model, batch, criterion, scaler, group_size, device,
+                    feature_settings, seed, epoch, step, amp_enabled=amp_enabled, amp_dtype=amp_dtype)
+                losses.append(info['objective'])
+                dg_batches.append(info)
+                dg_source_presentations += len(batch['labels'])
+                dg_styled_presentations += len(batch['labels']) if info['paired'] else 0
+            elif dg_settings is not None:
                 paired = paired_batch(dg_settings, seed, epoch, step)
                 info = backward_batch(model, batch, criterion, scaler, group_size, device,
                     paired=paired, consistency_weight=dg_settings['consistency_weight'],
@@ -586,7 +602,10 @@ def main():
             record['condition_train'] = dict(cross_entropy=float(np.mean(condition_losses)),
                 accuracy=condition_correct / max(1, condition_count), counts=condition_exposure,
                 weight=model.config.condition_loss_weight, label_scope='synthetic transform IDs, not real weather accuracy')
-        if dg_settings is not None:
+        if feature_settings is not None:
+            record['dg_train'] = feature_epoch_report(dg_batches, feature_settings['strategy'],
+                                                      dg_source_presentations, dg_styled_presentations)
+        elif dg_settings is not None:
             paired_rows = [r for r in dg_batches if r['paired']]
             record['dg_train'] = dict(arm=dg_settings['arm'], paired_batches=len(paired_rows),
                 total_batches=len(dg_batches),
@@ -664,7 +683,7 @@ def main():
         if replay:
             resources.update(target_train_images=target_train_count, source_pool_images=len(train.source),
                              source_replay_images_per_epoch=target_train_count, source_monitor_images=len(source_monitor))
-        if dg_settings is not None:
+        if 'dg_train' in record:
             resources['dg'] = record['dg_train']
         with (output_dir / "resources.jsonl").open("a", encoding="utf-8") as log:
             log.write(json.dumps(resources, allow_nan=False) + "\n")
@@ -673,6 +692,8 @@ def main():
             stop_report = dict(stopping.state_dict(), status=end_status, planned_epochs=int(cfg['train']['epochs']),
                                reason='replay_selection_plateau' if early_stop else 'horizon_reached' if end_status == 'horizon_reached' else None)
             (output_dir/'early_stopping.json').write_text(json.dumps(stop_report, indent=2)+'\n')
+        if on_epoch_committed is not None and on_epoch_committed(epoch + 1, output_dir):
+            break
         if early_stop:
             print(f'Early stopping after epoch {epoch + 1}; fixed scheduler horizon remains {cfg["train"]["epochs"]}')
             break

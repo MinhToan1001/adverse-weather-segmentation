@@ -1,0 +1,20 @@
+{
+  "protocol": "cityscapes_only_dg_feature_study",
+  "model": "segnext_b",
+  "strategy": "s2",
+  "seed": 42,
+  "completed_epochs": 20,
+  "selected_epoch": 18,
+  "cityscapes_val_miou": 0.7610593147369847,
+  "checkpoint": "run/best",
+  "weights_sha256": "1df236b75fc28de46f2c0ff7584b51ab8cbe9e0db36bff48a29aff419731747f",
+  "config_sha256": "345ff40a54ebd1162817a56ac012636d2e54875a002e05431de243a505e76edf",
+  "plan_sha256": "3e5fad5afadbd4cf4731093c6c93fb6745bff521863c78e930a3b461aa4e6841",
+  "initialization": {
+    "model": "segnext_b",
+    "seed": 42,
+    "initialization": "imagenet_encoder",
+    "weights_sha256": "22d2e350edc185e81fa22d6c6bcc18f76416c0678ca58f17ca7e383a830d2bbf",
+    "target_data_access": "none"
+  }
+}

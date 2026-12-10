@@ -2,12 +2,16 @@
 from src.data.validation import read_manifest
 
 DG_PROTOCOL = 'cityscapes_only_dg_v1'
+RESEARCH_DG_PROTOCOL = 'cityscapes_only_dg_feature_study'
 SUPERVISED = {'supervised_acdc', 'supervised_acdc_replay'}
 
 
 def require_training_permission(cfg, allow_supervised_acdc=False):
-    dg = cfg.get('experiment_protocol') == DG_PROTOCOL
+    study = cfg.get('experiment_protocol') == RESEARCH_DG_PROTOCOL
+    dg = cfg.get('experiment_protocol') in {DG_PROTOCOL, RESEARCH_DG_PROTOCOL}
     k2 = cfg.get('experiment_protocol') == 'weatherseg_k2_source_v1'
+    if not study and 'research_dg' in cfg:
+        raise ValueError('Feature-study settings require the feature-study protocol')
     if cfg.get('protocol') in SUPERVISED:
         if dg or k2 or not allow_supervised_acdc:
             raise ValueError('ACDC supervised training is outside DG. Historical experiments require '
@@ -24,10 +28,10 @@ def require_training_permission(cfg, allow_supervised_acdc=False):
             raise ValueError('DG/source-only training and checkpoint selection cannot use ACDC')
         if dg or k2:
             if key not in {'train_manifest', 'val_manifest'}:
-                raise ValueError('DG v1 accepts only Cityscapes train/val manifests')
+                raise ValueError('DG accepts only Cityscapes train/val manifests')
             split, count = ('train', 2975) if key == 'train_manifest' else ('val', 500)
             if len(rows) != count or any(row['split'] != split for row in rows):
-                raise ValueError(f'DG v1 requires Cityscapes {split}: {count} images')
+                raise ValueError(f'DG requires Cityscapes {split}: {count} images')
     if k2:
         if set(manifests) != {'train_manifest', 'val_manifest'} or cfg.get('dg') is not None:
             raise ValueError('K2 requires only source train/val and its own declared weather policy')
@@ -39,6 +43,8 @@ def require_training_permission(cfg, allow_supervised_acdc=False):
         if set(cfg['data'])-allowed_data:
             raise ValueError('Unexpected data strategy outside the source-only DG recipe')
         if cfg.get('dg') is not None:
+            if study:
+                raise ValueError('Use the feature-study objective for this protocol')
             from src.training.dg import validate_settings
             validate_settings(cfg['dg'])
             if cfg.get('loss') != {'name': 'ce'}:
@@ -49,6 +55,14 @@ def require_training_permission(cfg, allow_supervised_acdc=False):
         if model.get('name')=='deeplabv3plus_resnet50' and cfg['train'].get('batch_size',2)<2:
             raise ValueError('DeepLab training BatchNorm requires a real batch of at least2')
         if model.get('initialization') != 'imagenet_encoder' or model.get('checkpoint'):
-            raise ValueError('DG v1 starts from the pinned ImageNet encoder, never an ACDC-adapted checkpoint')
+            raise ValueError('DG starts from the pinned ImageNet encoder, never an ACDC-adapted checkpoint')
         if cfg['train']['epochs'] != 20 or cfg.get('early_stopping'):
-            raise ValueError('DG v1 uses 20 epochs without early stopping')
+            raise ValueError('DG uses 20 epochs without early stopping')
+        if study:
+            from src.models.registry import RESEARCH_MODEL_NAMES
+            from src.training.research_dg import validate_feature_settings
+            validate_feature_settings(cfg.get('research_dg'))
+            if model.get('name') not in RESEARCH_MODEL_NAMES or cfg.get('loss') != {'name': 'ce_dice', 'dice_weight': .5}:
+                raise ValueError('Feature study requires a declared model and common CE + Dice')
+            if cfg['train'].get('drop_last') is not False or cfg['train'].get('max_steps') is not None:
+                raise ValueError('Feature study runs the full Cityscapes train epoch')

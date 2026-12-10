@@ -1,0 +1,6 @@
+# Paired-view probability and auxiliary-loss weights are common across models.
+# A paired batch supervises both versions of the same crop with CE + Dice.
+pair_probability: 0.5
+covariance_weight: 0.25
+contrast_weight: 0.05
+auxiliary_ramp_epochs: 4

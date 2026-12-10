@@ -18,6 +18,15 @@ It imports the ResNet50 backbone/optional ImageNet weights from TorchVision
 (BSD-3-Clause; https://github.com/pytorch/vision/blob/main/LICENSE).
 No segmentation_models.pytorch dependency or source is included.
 
+`src/models/segnext_b.py` adapts MSCAN-B and LightHam from the
+SegNeXt authors and OpenMMLab MMSegmentation, both under Apache 2.0.
+See Guo et al., NeurIPS 2022 (https://arxiv.org/abs/2209.08575),
+https://github.com/Visual-Attention-Network/SegNeXt and
+https://github.com/open-mmlab/mmsegmentation. The Apache 2.0 text also
+applies here and is included at `third_party/transformers/LICENSE`.
+The ImageNet encoder checkpoint is fetched from OpenMMLab and verified
+before loading.
+
 Shared Focal and Dice objectives are project implementations of ideas from
 Lin et al., ICCV2017 (https://arxiv.org/abs/1708.02002) and Milletari et al.,2016
 (https://arxiv.org/abs/1606.04797), with the exact project reductions implemented

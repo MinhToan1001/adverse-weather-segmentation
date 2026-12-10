@@ -62,11 +62,12 @@ def stage_checkpoints(inputs, out, audit):
     return candidates
 
 
-def verify_evaluation(path, candidate, manifest_sha, device, *, canvas=CANVAS, expected_counts=WEATHER_COUNTS):
+def verify_evaluation(path, candidate, manifest_sha, device, *, canvas=CANVAS, expected_counts=WEATHER_COUNTS,
+                      family='segformer'):
     state = read_json(path / 'run-state.json')
     metrics = path / 'metrics.json'
     expected = {
-        'status': 'complete', 'family': 'segformer', 'manifest_sha256': manifest_sha,
+        'status': 'complete', 'family': family, 'manifest_sha256': manifest_sha,
         'checkpoint_sha256': candidate['checksums']['model.safetensors'],
         'config_sha256': candidate['checksums']['config.json'], 'n_images': sum(expected_counts.values()),
         'image_size': list(canvas), 'tta': False, 'dtype': 'float32', 'device': device,

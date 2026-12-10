@@ -1,6 +1,10 @@
 # Lệnh của project
 
-Luồng chính: **build notebook → run suite → freeze → evaluate**. Logic học nằm trong `src/`; các script chỉ điều phối và chuẩn bị artifact.
+Luồng notebook là chuẩn bị dữ liệu, train, khóa checkpoint và chấm ACDC. Logic học nằm trong `src/`. Các script điều phối lượt chạy và xuất kết quả.
+
+Với ma trận ba kiến trúc, [build_dg_research_notebooks.py](build_dg_research_notebooks.py) sinh notebook, [run_dg_research.py](run_dg_research.py) train và lưu checkpoint, [evaluate_dg_research.py](evaluate_dg_research.py) chấm ACDC. [Hướng dẫn notebook](../notebooks/dg_research/README.md)
+
+## Lệnh DG v1 và tiện ích
 
 | Công việc | File |
 | --- | --- |

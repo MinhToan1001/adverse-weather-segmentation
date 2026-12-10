@@ -5,7 +5,7 @@ import shutil
 
 import torch
 
-from src.utils.artifacts import sha256_file, write_json
+from src.utils.artifacts import load_training_state, sha256_file, write_json
 
 
 def _owned(path, root):
@@ -52,7 +52,7 @@ def verified_state(directory):
     for name, checksum in manifest['files'].items():
         if sha256_file(directory / name) != checksum:
             raise ValueError('Checkpoint checksum mismatch: ' + str(directory / name))
-    state = torch.load(directory / 'training_state.pt', map_location='cpu', weights_only=False)
+    state = load_training_state(directory / 'training_state.pt')
     if any(state[key] != manifest[key] for key in ('epoch', 'global_step', 'best_epoch')):
         raise ValueError('Checkpoint state and manifest disagree')
     return state

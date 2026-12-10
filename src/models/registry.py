@@ -10,7 +10,8 @@ from src.data.labels import CLASS_NAMES
 
 
 MODEL_NAMES = ('segformer_b2', 'deeplabv3plus_resnet50')
-COMPATIBLE_MODEL_NAMES = ('segformer_b0', 'weatherseg_b0', *MODEL_NAMES)
+RESEARCH_MODEL_NAMES = (*MODEL_NAMES, 'segnext_b')
+COMPATIBLE_MODEL_NAMES = ('segformer_b0', 'weatherseg_b0', *RESEARCH_MODEL_NAMES)
 ROLES = dict(segformer_b0='retired', segformer_b2='main', deeplabv3plus_resnet50='optional_cnn')
 ENCODERS = {
     'b0': ('nvidia/mit-b0', '80983a413c30d36a39c20203974ae7807835e2b4',
@@ -26,7 +27,7 @@ def build_model(settings):
         raise ValueError('The research data contract has19 classes')
     name = cfg['name']
     if name not in COMPATIBLE_MODEL_NAMES:
-        raise ValueError(f'Unknown training model: {name}; choose {MODEL_NAMES}')
+        raise ValueError(f'Unknown training model: {name}; choose {RESEARCH_MODEL_NAMES}')
     initialization = cfg.get('initialization', 'random')
     if initialization == 'checkpoint':
         return load_checkpoint(cfg['checkpoint'], name)
@@ -40,6 +41,9 @@ def build_model(settings):
                                    condition_loss_weight=cfg.get('condition_loss_weight', .1))
     if name == 'deeplabv3plus_resnet50':
         return DeepLabV3PlusResNet50(imagenet_encoder=initialization == 'imagenet_encoder')
+    if name == 'segnext_b':
+        from src.models.segnext_b import SegNeXtB
+        return SegNeXtB(imagenet_encoder=initialization == 'imagenet_encoder')
     variant = name.rsplit('_', 1)[1]
     if initialization == 'random':
         model = (segformer_b0 if variant == 'b0' else segformer_b2).build_model()
@@ -64,6 +68,13 @@ def build_model(settings):
 
 def load_checkpoint(directory, name=None):
     config = json.loads((Path(directory) / 'config.json').read_text())
+    if config.get('model_type') == 'project_segnext_b':
+        if name not in (None, 'segnext_b'):
+            raise ValueError('Checkpoint is SegNeXt-B, requested a different model')
+        from src.models.segnext_b import SegNeXtB
+        return SegNeXtB.from_pretrained(directory)
+    if name == 'segnext_b':
+        raise ValueError('SegNeXt-B requires its own complete 19-class checkpoint')
     if config.get('project_model') == 'weatherseg_b0':
         if name not in (None, 'weatherseg_b0'):
             raise ValueError('Checkpoint is K2 WeatherSeg-B0, requested a different model')

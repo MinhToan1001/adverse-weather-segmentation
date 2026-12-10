@@ -1,6 +1,8 @@
-[DG method đã triển khai và kiểm thử CPU](../docs/DG_METHOD.md) · baseline / aug / consistency dùng chung B2 và DeepLab. Full GPU results pending.
+# Cấu hình thí nghiệm
 
-# Shared experiment configuration
+- [Nghiên cứu DG ba kiến trúc](dg/research.yaml) đặt S0–S3 và dùng [recipe nguồn](recipes/source_20epoch.yaml) trên Cityscapes train2.975/val500.
+- [DG v1](dg/paired_source.yaml) định nghĩa baseline, augmentation và consistency cho SegFormer-B2 và DeepLabV3+.
+- [DG v2](dg_v2/) giữ cách chia theo thành phố, augmentation, class weights và các đối chứng B2. [Bảng kết quả cho từng đợt](../results/COMPARISON.md)
 
 | Component | Location |
 | --- | --- |

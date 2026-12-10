@@ -4,7 +4,7 @@ import torch.nn.functional as F
 
 
 def native_logits(output, index, canvas_hw, fit_box, target_hw, family):
-    if family in ("segformer", "deeplabv3plus"):
+    if family in ("segformer", "deeplabv3plus", "segnext"):
         values = output.logits[index:index + 1]
     else:
         raise ValueError("Unsupported architecture")

@@ -54,7 +54,16 @@ class AtrousSpatialPyramidPooling(nn.Module):
         self.fuse = nn.Sequential(conv_bn_relu(5 * channels, channels), nn.Dropout(.1))
 
     def forward(self, features):
-        pooled = F.interpolate(self.pool(features), features.shape[-2:], mode='bilinear', align_corners=False)
+        if self.training and features.shape[0] == 1 and self.pool[1][1].training:
+            # The final odd sample has one value per channel after global pooling.
+            # Use running statistics for this particular BN while keeping its affine gradients.
+            conv, norm, activation = self.pool[1]
+            values = conv(self.pool[0](features))
+            pooled = activation(F.batch_norm(values, norm.running_mean, norm.running_var,
+                                             norm.weight, norm.bias, training=False, eps=norm.eps))
+        else:
+            pooled = self.pool(features)
+        pooled = F.interpolate(pooled, features.shape[-2:], mode='bilinear', align_corners=False)
         return self.fuse(torch.cat([branch(features) for branch in self.branches] + [pooled], dim=1))
 
 
@@ -77,19 +86,25 @@ class DeepLabV3PlusResNet50(nn.Module):
         self.decode_head = nn.Sequential(separable_conv(256 + 48, 256),
                                          separable_conv(256, 256), nn.Conv2d(256, 19, 1))
 
-    def forward(self, pixel_values, labels=None):
+    def forward(self, pixel_values, labels=None, return_features=False):
         encoder = self.encoder
         x = encoder.maxpool(encoder.relu(encoder.bn1(encoder.conv1(pixel_values))))
         low = encoder.layer1(x)
         high = encoder.layer4(encoder.layer3(encoder.layer2(low)))
         context = F.interpolate(self.aspp(high), low.shape[-2:], mode='bilinear', align_corners=False)
-        logits = self.decode_head(torch.cat([context, self.low_projection(low)], dim=1))
+        decoder_input = torch.cat([context, self.low_projection(low)], dim=1)
+        if return_features:
+            decoder = self.decode_head[1](self.decode_head[0](decoder_input))
+            logits = self.decode_head[2](decoder)
+        else:
+            logits = self.decode_head(decoder_input)
         loss = None
         if labels is not None:
             # Compatibility only. Research training computes the selected loss outside the model.
             values = F.interpolate(logits, labels.shape[-2:], mode='bilinear', align_corners=False)
             loss = F.cross_entropy(values, labels, ignore_index=255)
-        return SemanticSegmenterOutput(loss=loss, logits=logits)
+        return SemanticSegmenterOutput(loss=loss, logits=logits,
+                                       hidden_states=(low, decoder) if return_features else None)
 
     def is_head_parameter(self, name):
         return not name.startswith('encoder.')

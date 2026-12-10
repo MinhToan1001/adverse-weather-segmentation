@@ -60,7 +60,7 @@ class SegFormerB2(SegformerPreTrainedModel):
         self.post_init()
 
     def forward(self, pixel_values, labels=None, output_attentions=None,
-                output_hidden_states=None, return_dict=None):
+                output_hidden_states=None, return_dict=None, return_features=False):
         """RGB → B2 features → fused 768-channel decoder → class logits / CE loss."""
         return_dict = self.config.use_return_dict if return_dict is None else return_dict
         include_features = self.config.output_hidden_states if output_hidden_states is None else output_hidden_states
@@ -73,7 +73,21 @@ class SegFormerB2(SegformerPreTrainedModel):
         features = encoded.hidden_states if return_dict else encoded[1]
 
         # 2. Project each stage to 768, concatenate 3072, fuse to 768, classify.
-        logits = self.decode_head(features)
+        if return_features:
+            if not return_dict:
+                raise ValueError("The research feature interface requires return_dict=True")
+            decoder = []
+
+            def capture(_module, inputs):
+                decoder.append(inputs[0])
+
+            # Capture fused features before dropout without duplicating the pretrained head.
+            with self.decode_head.dropout.register_forward_pre_hook(capture):
+                logits = self.decode_head(features)
+            hidden_states = (features[0], decoder[0])
+        else:
+            logits = self.decode_head(features)
+            hidden_states = features if include_features else None
 
         # 3. Same supervised label contract; optimization remains in training/.
         loss = None
@@ -90,7 +104,7 @@ class SegFormerB2(SegformerPreTrainedModel):
             result = (logits,) + extra
             return (loss,) + result if loss is not None else result
         return SemanticSegmenterOutput(loss=loss, logits=logits,
-            hidden_states=encoded.hidden_states if include_features else None, attentions=encoded.attentions)
+            hidden_states=hidden_states, attentions=encoded.attentions)
 
 
 def build_model(checkpoint=None, **options):

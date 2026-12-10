@@ -48,8 +48,9 @@ def evaluate(checkpoint,family,manifest,out,canvas=(512,1024),device=None,expect
     ds=ManifestSegmentationDataset(manifest,canvas,native_labels=True,allow_target_train=True)
     if expected_counts and Counter(r['domain'] for r in ds.items)!=expected_counts:raise ValueError('Incomplete evaluation split')
     if expected_split and any(r['split']!=expected_split for r in ds.items):raise ValueError('Wrong evaluation split')
-    if family not in ('segformer','deeplabv3plus'):raise ValueError('Unsupported model family')
-    model=load_checkpoint(checkpoint,'deeplabv3plus_resnet50' if family=='deeplabv3plus' else None).to(device).eval()
+    checkpoint_names = {'segformer': None, 'deeplabv3plus': 'deeplabv3plus_resnet50', 'segnext': 'segnext_b'}
+    if family not in checkpoint_names:raise ValueError('Unsupported model family')
+    model=load_checkpoint(checkpoint, checkpoint_names[family]).to(device).eval()
     if model.config.num_labels!=19:raise ValueError('Need19classes')
     secondary = None
     if secondary_checkpoint is not None:

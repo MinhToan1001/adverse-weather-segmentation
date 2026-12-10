@@ -1,0 +1,23 @@
+{
+  "train_archive": "dg_research_segnext_b_s2_seed42.zip",
+  "evaluation_archive": "dg_research_segnext_b_s2_seed42_acdc_val.zip",
+  "train_images": 2975,
+  "cityscapes_val_images": 500,
+  "acdc_val_counts": {
+    "fog": 100,
+    "night": 106,
+    "rain": 100,
+    "snow": 100
+  },
+  "confusions_recomputed": 406,
+  "checkpoint_sha256": "1df236b75fc28de46f2c0ff7584b51ab8cbe9e0db36bff48a29aff419731747f",
+  "config_sha256": "345ff40a54ebd1162817a56ac012636d2e54875a002e05431de243a505e76edf",
+  "manifest_sha256": "ffb212442d1d6d0eb8896001a926db58b1d135da7bbdad63343b27a93ed80966",
+  "metrics_sha256": "eef8dc50a55a949a044c7652bc4fdc30ac28c3662952964c44b82a71b01d7a13",
+  "image_size": [
+    512,
+    1024
+  ],
+  "tta": false,
+  "dtype": "float32"
+}
