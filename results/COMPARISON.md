@@ -6,9 +6,9 @@ Các cột mIoU và điểm chọn dùng đơn vị **%**. Ô trống là chưa 
 
 **Hệ quy chiếu cho kết luận chính là SegNeXt-B và SegFormer-B2 trong nhóm DG dựa trên đặc trưng (S0–S3).** Giữ chung trainer, cấu hình nền, số epoch, split, cách chọn checkpoint và cách chấm. Hiện có SegNeXt-B S0–S2. Còn thiếu SegNeXt-B S3 và B2 S0–S3. S0 là mốc để đo đóng góp của chiến thuật trên từng backbone. DeepLab là đối chứng tùy chọn.
 
-Các dòng DG v1, DG v2, B2 Style, Foundation và lịch sử ghi lại bằng chứng của các phép thử trước. Nếu đưa một backbone hoặc chiến thuật từ những nhóm này vào kết luận chính, cần có lượt đối chứng tương ứng trong hệ quy chiếu S0–S3. ACDC val406 gồm 100 ảnh sương mù, 106 ảnh ban đêm, 100 ảnh mưa và 100 ảnh tuyết. Điểm toàn tập tính từ pixel gộp theo lớp. Nhóm đã xem ACDC validation trong quá trình phát triển. Các mức chênh nhỏ của một seed cần thêm kiểm chứng trước khi kết luận.
+Các dòng DG v2, B2 Style, Foundation và lịch sử ghi lại bằng chứng của các phép thử trước. Nếu đưa một backbone hoặc chiến thuật từ những nhóm này vào kết luận chính, cần có lượt đối chứng tương ứng trong hệ quy chiếu S0–S3. ACDC val406 gồm 100 ảnh sương mù, 106 ảnh ban đêm, 100 ảnh mưa và 100 ảnh tuyết. Điểm toàn tập tính từ pixel gộp theo lớp. Nhóm đã xem ACDC validation trong quá trình phát triển. Các mức chênh nhỏ của một seed cần thêm kiểm chứng trước khi kết luận.
 
-- **DG dựa trên đặc trưng (S0–S3)** dùng chung [vòng train](../src/training/train.py) và [cấu hình chiến thuật](../configs/dg/research.yaml). Train Cityscapes 2.975, chọn best theo mIoU Cityscapes val500 và chấm ACDC sau khi khóa best. S0 đã có augmentation và CE + Dice. **DG v1** và **B0 K1/K2** giữ số liệu lịch sử ở recipe riêng.
+- **DG dựa trên đặc trưng (S0–S3)** dùng chung [vòng train](../src/training/train.py) và [cấu hình chiến thuật](../configs/dg/research.yaml). Train Cityscapes 2.975, chọn best theo mIoU Cityscapes val500 và chấm ACDC sau khi khóa best. S0 đã có augmentation và CE + Dice.
 - **DG v2 và B2 Style** dùng vòng [train DG v2](../src/training/dg_v2.py). B2 Style thêm nhánh xử lý phong cách vào trainer này trên `main`. Cả hai học 2.380 ảnh, chọn best trên 595 ảnh nội bộ theo 50% mIoU ảnh sạch và 50% trung bình ba biến thể tổng hợp. City val500 ở B2 Style là phép chấm bổ sung. DG-02 dùng lại checkpoint baseline và đổi kích thước suy luận. Gộp dự đoán dùng hai checkpoint đã khóa.
 - **Foundation** dùng [vòng train riêng](../src/foundation/train.py) dành cho backbone đóng băng và adapter Rein. Workflow chia cùng 2.380/595 ảnh và dùng cùng công thức điểm best với DG v2. Optimizer có cấu hình riêng và validation chạy mỗi hai epoch. Điểm xác minh hiện là kết quả nội bộ. [Notebook bổ sung Cityscapes val500 và ACDC val406](../notebooks/foundation/eval_foundation_val.ipynb)
 - **Lịch sử nội bộ / Checkpoint công bố** dùng Cityscapes monitor188 và ACDC dev402. Các nhánh replay có học ảnh và nhãn ACDC. **B0 thăm dò / B0 có học ACDC** giữ điểm val chính thức của các phép thử cũ, với quyền dùng nhãn ghi ngay trên từng dòng.
@@ -44,12 +44,6 @@ Các dòng DG v1, DG v2, B2 Style, Foundation và lịch sử ghi lại bằng c
 | Foundation | DINOv2 ViT-B/14 | Rein + head | 20 |  | 78,00 | 75,81 |  |  |  |  |  |  | [Bằng chứng](foundation_dinov2_seed42/README.md) |
 | Foundation | CLIP ViT-B/16 | Rein + head |  |  |  |  |  |  |  |  |  |  | [Thiết kế](foundation_dinov2_seed42/README.md) |
 | Foundation | CLIP ViT-B/16 | Rein + style từ văn bản |  |  |  |  |  |  |  |  |  |  | [Thiết kế](foundation_dinov2_seed42/README.md) |
-| DG v1 | SegFormer-B2 | baseline | 18 | 73,98 |  |  | 49,02 | 66,23 | 26,45 | 53,16 | 49,41 |  | [Bằng chứng](dg_evaluation_seed42/README.md) |
-| DG v1 | SegFormer-B2 | aug | 18 | 74,37 |  |  | 52,47 | 68,06 | 28,75 | 54,60 | 54,85 |  | [Bằng chứng](dg_evaluation_seed42/README.md) |
-| DG v1 | SegFormer-B2 | consistency | 18 | 74,44 |  |  | 52,46 | 68,29 | 28,74 | 54,39 | 54,71 |  | [Bằng chứng](dg_evaluation_seed42/README.md) |
-| DG v1 | DeepLabV3+ (R50) | baseline | 20 | 71,82 |  |  | 34,26 | 54,95 | 15,80 | 40,50 | 40,13 |  | [Bằng chứng](dg_evaluation_seed42/README.md) |
-| DG v1 | DeepLabV3+ (R50) | aug | 20 | 72,08 |  |  | 40,35 | 57,28 | 22,33 | 43,76 | 44,57 |  | [Bằng chứng](dg_evaluation_seed42/README.md) |
-| DG v1 | DeepLabV3+ (R50) | consistency | 20 | 71,58 |  |  | 42,20 | 57,01 | 23,47 | 43,08 | 45,61 |  | [Bằng chứng](dg_evaluation_seed42/README.md) |
 | B0 K1/K2 | SegFormer-B0 | Baseline |  | 64,73 |  |  | 38,25 | 54,31 | 16,33 | 41,33 | 41,20 |  | [Bằng chứng](cv_comparison_seed42/README.md) |
 | B0 K1/K2 | SegFormer-B0 | K1 |  | 61,18 |  |  | 37,92 | 53,53 | 16,01 | 41,44 | 39,25 |  | [Bằng chứng](cv_comparison_seed42/README.md) |
 | B0 K1/K2 | SegFormer-B0 | K1 + FiLM |  | 61,27 |  |  | 37,82 | 53,58 | 15,64 | 41,56 | 39,24 |  | [Bằng chứng](cv_comparison_seed42/README.md) |

@@ -6,7 +6,7 @@ Project nhận một ảnh đường phố và dự đoán một trong 19 lớp 
 
 **[Mở bảng kết quả chung](results/COMPARISON.md)** · [Bằng chứng theo đợt](results/README.md) · [Chọn notebook Kaggle](notebooks/README.md)
 
-**So sánh chính của báo cáo** thuộc hướng [DG dựa trên đặc trưng](notebooks/dg_research/README.md). Hai backbone kiểm chứng là SegNeXt-B và SegFormer-B2. Các lượt S0–S3 dùng chung trainer, Cityscapes train 2.975 ảnh, Cityscapes val500 để chọn best và ACDC val406 để chấm. S0 là đối chứng để đo đóng góp của S1, S2 và S3. DeepLab là đối chứng tùy chọn. DG v1 giữ dưới dạng kết quả và công cụ tái lập lịch sử.
+**So sánh chính của báo cáo** thuộc hướng [DG dựa trên đặc trưng](notebooks/dg_research/README.md). Hai backbone kiểm chứng là SegNeXt-B và SegFormer-B2. Các lượt S0–S3 dùng chung trainer, Cityscapes train 2.975 ảnh, Cityscapes val500 để chọn best và ACDC val406 để chấm. S0 là đối chứng để đo đóng góp của S1, S2 và S3. DeepLab là đối chứng tùy chọn.
 
 ## Thành viên mới bắt đầu từ đâu?
 
@@ -20,10 +20,9 @@ Project nhận một ảnh đường phố và dự đoán một trong 19 lớp 
 | Nhóm | Bằng chứng |
 | --- | --- |
 | SegNeXt-B | Đủ S0, S1 và S2 trên Cityscapes val500 và ACDC val406. [Kết quả và đường học](results/dg_research_segnext_b_seed42/README.md) |
-| SegFormer-B2 | DG v1, DG v2, các phép thử DG-02/04/05/09, đối chứng phong cách và gộp dự đoán. [Danh mục kết quả](results/README.md) |
-| DeepLabV3+–ResNet50 | Đủ baseline, augmentation và consistency trên cả hai tập validation của DG v1. [Kết quả DG v1](results/dg_evaluation_seed42/README.md) |
+| SegFormer-B2 | Có số liệu từ DG v2, các phép thử DG-02/04/05/09, đối chứng phong cách và gộp dự đoán. Các lượt B2 S0–S3 đang chờ số đo cùng quy trình với SegNeXt-B. [Danh mục kết quả](results/README.md) |
 | DINOv2 và CLIP | DINOv2 đã có hai lượt trên Cityscapes validation nội bộ. Các ô ACDC và hai lượt CLIP đang trống. [Notebook Foundation](notebooks/foundation/) · [Bằng chứng](results/foundation_dinov2_seed42/README.md) |
-| Kết quả lưu trữ | SegFormer-B0, checkpoint Mask2Former đã công bố và các lượt từng dùng nhãn ACDC. [Bản ghi lịch sử](results/legacy/README.md) |
+| Kết quả lưu trữ | Số liệu theo các cấu hình cũ, checkpoint công bố và các lượt từng dùng nhãn ACDC. [Bản ghi lịch sử](results/legacy/README.md) |
 
 ## Cấu trúc repo
 
