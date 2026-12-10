@@ -4,7 +4,7 @@
 
 ## Kết quả theo đợt
 
-- **Nghiên cứu DG · Cityscapes train2.975/val500.** Đã lưu SegNeXt-B S0/S1/S2, gồm lịch học, checkpoint đã khóa dưới dạng metadata và chỉ số ACDC. [SegNeXt-B](dg_research_segnext_b_seed42/README.md) · [Ma trận notebook](../notebooks/dg_research/README.md)
+- **DG dựa trên đặc trưng · Cityscapes train2.975/val500.** Đã lưu SegNeXt-B S0/S1/S2, gồm lịch học, checkpoint đã khóa dưới dạng metadata và chỉ số ACDC. [SegNeXt-B](dg_research_segnext_b_seed42/README.md) · [Ma trận notebook](../notebooks/dg_research/README.md)
 - **DG v2 · B2.** Bốn chiến thuật dùng 2.380 ảnh train và 595 ảnh validation nội bộ. [Điểm chọn checkpoint](dg_v2_seed42/README.md) · [Đánh giá ACDC](dg_v2_acdc_seed42/README.md)
 - **Các lượt kiểm thử B2 trên cùng đợt.** [DG-02 · Độ phân giải](dg02_resolution_seed42/README.md) · [DG-04 · Ngân hàng phong cách](dg04_acdc_seed42/README.md) · [DG-05 · Crop theo lớp](dg05_acdc_seed42/README.md) · [DG-09 · CE + Dice](dg09_acdc_seed42/README.md)
 - **Các đối chứng phong cách và gộp dự đoán.** [Paired Delta, Shuffled Delta và Absolute Weather](b2_style_seed42/README.md) · [Gộp Paired Delta với CE + Dice](b2_ensemble_acdc_seed42/README.md)

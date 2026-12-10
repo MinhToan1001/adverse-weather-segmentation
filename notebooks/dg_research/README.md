@@ -1,6 +1,6 @@
-# Nghiên cứu DG trên GPU · SegNeXt-B và SegFormer-B2
+# DG dựa trên đặc trưng · Notebook GPU
 
-Hai backbone chính có tám lượt độc lập, mỗi lượt **20 epoch, seed 42**. S0 là đối chứng chung, S1–S3 là các chiến thuật cần so sánh. Hiện còn thiếu **SegNeXt-B S3** và **SegFormer-B2 S0–S3**.
+SegNeXt-B và SegFormer-B2 là hai backbone kiểm chứng. Ma trận chính có tám lượt độc lập, mỗi lượt **20 epoch, seed 42**. S0 là đối chứng chung, S1–S3 là các chiến thuật cần so sánh. Hiện còn thiếu **SegNeXt-B S3** và **SegFormer-B2 S0–S3**.
 
 [Bảng kết quả thực nghiệm](../../results/COMPARISON.md) · [Bằng chứng SegNeXt-B S0–S2](../../results/dg_research_segnext_b_seed42/README.md)
 

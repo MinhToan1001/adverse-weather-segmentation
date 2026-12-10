@@ -12,7 +12,7 @@ Chạy tại gốc repo. ZIP code được ghi vào `outputs/kaggle/`. Dùng `--
 
 | Hướng | Train GPU | Chấm số còn thiếu |
 | --- | --- | --- |
-| **SegNeXt-B và SegFormer-B2** | [Ma trận S0–S3, code ZIP và cách resume](dg_research/README.md). Ưu tiên SegNeXt S3 và B2 S0–S3. | Notebook tự chấm ACDC sau epoch 20. Với kết quả train đã đủ, dùng [notebook chấm chung](dg_research/eval_research_acdc.ipynb). |
+| **DG dựa trên đặc trưng** | [Ma trận S0–S3 cho SegNeXt-B và SegFormer-B2](dg_research/README.md). Ưu tiên SegNeXt S3 và B2 S0–S3. | Notebook tự chấm ACDC sau epoch 20. Với kết quả train đã đủ, dùng [notebook chấm chung](dg_research/eval_research_acdc.ipynb). |
 | **B2 Style** | Bốn notebook tự nhúng code. Để sinh cả bốn với chế độ train sẵn, chạy `python -m scripts.build_gpu_notebooks --track b2-style --style-mode train_eval`. Gắn Cityscapes và ACDC. | Chọn `MODE='evaluate'` và gắn đúng kết quả train. SHADE cần checkpoint đã hoàn tất trước khi có điểm. [Hướng dẫn](../docs/B2_STYLE_TRAINING.md) |
 | **Foundation** | [DINOv2](foundation/08_foundation_dinov2.ipynb) và [CLIP](foundation/09_foundation_clip_text.ipynb) dùng `project-code-foundation.zip` và Cityscapes. DINOv2 đã có kết quả nội bộ. | [Chấm Foundation](foundation/eval_foundation_val.ipynb) dùng ZIP code, kết quả train, Cityscapes và ACDC. Áp dụng cho từng lượt đã đủ 20 epoch. |
 
