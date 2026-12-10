@@ -18,6 +18,7 @@ from src.data.validation import validate_manifests
 from src.evaluation.runner import evaluate
 from src.experiments.packaging import export_workspace
 from src.experiments.protocol import RESEARCH_DG_PROTOCOL
+from src.experiments.dg_research import STRATEGIES, supports_strategy
 from src.utils.artifacts import sha256_file, write_json
 
 FAMILIES = {'segformer_b2': 'segformer', 'deeplabv3plus_resnet50': 'deeplabv3plus', 'segnext_b': 'segnext'}
@@ -34,6 +35,8 @@ def candidate_reader(source):
 
 
 def load_candidate(source, model, strategy, seed):
+    if not supports_strategy(model, strategy):
+        raise ValueError('Choose a model and strategy from the declared research matrix')
     with candidate_reader(source) as read:
         candidate = json.loads(read('frozen_candidate.json'))
         status = json.loads(read('status.json'))
@@ -113,7 +116,7 @@ if __name__ == '__main__':
     parser.add_argument('--out', required=True)
     parser.add_argument('--archive', required=True)
     parser.add_argument('--model', choices=FAMILIES, required=True)
-    parser.add_argument('--strategy', choices=('s0', 's1', 's2', 's3'), required=True)
+    parser.add_argument('--strategy', choices=STRATEGIES, required=True)
     parser.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()
     run(args.source, args.acdc_root, args.out, args.archive, args.model, args.strategy, args.seed)

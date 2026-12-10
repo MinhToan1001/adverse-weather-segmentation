@@ -59,10 +59,11 @@ def require_training_permission(cfg, allow_supervised_acdc=False):
         if cfg['train']['epochs'] != 20 or cfg.get('early_stopping'):
             raise ValueError('DG uses 20 epochs without early stopping')
         if study:
-            from src.models.registry import RESEARCH_MODEL_NAMES
+            from src.experiments.dg_research import supports_strategy
             from src.training.research_dg import validate_feature_settings
             validate_feature_settings(cfg.get('research_dg'))
-            if model.get('name') not in RESEARCH_MODEL_NAMES or cfg.get('loss') != {'name': 'ce_dice', 'dice_weight': .5}:
+            if (not supports_strategy(model.get('name'), cfg['research_dg']['strategy'])
+                    or cfg.get('loss') != {'name': 'ce_dice', 'dice_weight': .5}):
                 raise ValueError('Feature study requires a declared model and common CE + Dice')
             if cfg['train'].get('drop_last') is not False or cfg['train'].get('max_steps') is not None:
                 raise ValueError('Feature study runs the full Cityscapes train epoch')

@@ -30,7 +30,7 @@ def plot(run):
              ('dg_components' if dg else 'source', 'DG training components' if dg else 'Source retention (pp)')]
     for ax, (key, title) in zip(axes.flat, specs):
         if key=='dg_components':
-            components = ('clean_segmentation', 'styled_segmentation', 'covariance', 'contrast'
+            components = ('clean_segmentation', 'styled_segmentation', 'covariance', 'contrast', 'distillation'
                           ) if 'clean_segmentation' in rows[0].get('dg_train', {}) else (
                               'clean_ce', 'styled_ce', 'consistency_kl')
             for component in components:

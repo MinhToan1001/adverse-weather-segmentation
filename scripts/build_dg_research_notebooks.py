@@ -19,7 +19,10 @@ STRATEGIES = {
     's1': ('Căn chỉnh đặc trưng encoder', 'Thêm loss căn chỉnh hiệp phương sai giữa hai phiên bản của cùng cảnh.'),
     's2': ('Học tương phản theo lớp', 'Thêm loss tương phản có nhãn trên đặc trưng decoder, với số mẫu được giới hạn theo lớp.'),
     's3': ('Kết hợp encoder và decoder', 'Bật đồng thời căn chỉnh hiệp phương sai và học tương phản theo lớp.'),
+    's4': ('Trộn phổ Fourier', 'Thay một phần view tăng cường bằng phép trộn biên độ tần số thấp của hai ảnh Cityscapes cùng batch.'),
+    's5': ('Chưng cất đặc trưng từ DINOv2', 'DINOv2-B đóng băng hướng dẫn đặc trưng decoder trong lúc train. Model đánh giá chạy độc lập.'),
 }
+FOLLOW_UPS = ('s4', 's5')
 
 
 INPUTS = '''from pathlib import Path
@@ -255,12 +258,12 @@ Chấm checkpoint tốt nhất đã khóa từ lượt train đủ 20 epoch. G�
 """
         inputs = 'from pathlib import Path\n\nCODE_INPUT = None\nACDC_ROOT = None\nRESULT_INPUT = None\n'
         if configurable:
-            intro = """# Chấm ACDC của một lượt S0–S3 đã hoàn tất
+            intro = """# Chấm ACDC của một lượt S0–S5 đã hoàn tất
 
 Gắn ZIP code, ACDC và kết quả huấn luyện của đúng model và chiến thuật. Điền MODEL và STRATEGY, chọn GPU rồi Run All. Notebook dùng checkpoint đã khóa và chỉ xuất điểm ACDC. Điểm Cityscapes val500 đã có trong output train.
 """
             inputs += f'MODEL = {model!r}  # segformer_b2 | segnext_b | deeplabv3plus_resnet50\n'
-            inputs += f'STRATEGY = {strategy!r}  # s0 | s1 | s2 | s3\n'
+            inputs += f'STRATEGY = {strategy!r}  # s0 | s1 | s2 | s3 | s4 | s5\n'
             mode = '\n\nEVAL_ONLY = True\n'
         cells = [
             ('markdown', intro),
@@ -298,7 +301,8 @@ Gắn ZIP code, ACDC và kết quả huấn luyện của đúng model và chi�
 
 
 def build_all(models=PRIMARY_MODELS):
-    return [build(model, strategy) for model in models for strategy in STRATEGIES] + [
+    return [build(model, strategy) for model in models for strategy in STRATEGIES
+            if strategy not in FOLLOW_UPS or model in PRIMARY_MODELS] + [
         build('segnext_b', 's0', eval_only=True),
         build('segnext_b', 's0', eval_only=True, configurable=True),
     ]

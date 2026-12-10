@@ -1,6 +1,32 @@
 import pytest
 import torch
 
+
+def test_fourier_view_preserves_void_pixels_and_uses_distinct_donor():
+    from src.data.augmentations.fourier import mix_source_amplitude
+
+    images = torch.stack([torch.full((3, 16, 24), .25), torch.full((3, 16, 24), .75)])
+    labels = torch.zeros((2, 16, 24), dtype=torch.long)
+    labels[:, :4] = 255
+    styled = mix_source_amplitude(images, labels, alpha=.2, cutoff=.08, mean=[0.] * 3, std=[1.] * 3)
+    assert torch.equal(styled[:, :, :4], images[:, :, :4])
+    assert torch.allclose(styled[0, :, 4:], torch.full((3, 12, 24), .35))
+    assert torch.allclose(styled[1, :, 4:], torch.full((3, 12, 24), .65))
+
+
+def test_s5_distillation_uses_spatial_relations_and_masks_void():
+    from src.training.research_teacher import spatial_distillation
+
+    student = torch.randn(1, 3, 2, 2, requires_grad=True)
+    teacher = torch.randn(1, 7, 2, 2, requires_grad=True)
+    labels = torch.tensor([[[0, 1], [2, 255]]])
+    loss = spatial_distillation(student, teacher, labels)
+    assert loss.isfinite() and loss > 0
+    loss.backward()
+    assert teacher.grad is None
+    assert torch.count_nonzero(student.grad[:, :, 1, 1]) == 0
+    assert spatial_distillation(student, teacher, torch.full_like(labels, 255)) == 0
+
 from src.training.research_dg_losses import covariance_alignment, semantic_contrast
 
 

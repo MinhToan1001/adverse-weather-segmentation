@@ -10,7 +10,7 @@ import yaml
 from scripts.run_dg import prepare_cityscapes
 from src.data.preparation import path_string, resolve_data_path, write_manifest
 from src.data.validation import read_manifest, validate_manifests
-from src.experiments.dg_research import RESEARCH_EPOCHS, STRATEGIES, compose_research
+from src.experiments.dg_research import RESEARCH_EPOCHS, STRATEGIES, compose_research, supports_strategy
 from src.experiments.packaging import export_workspace
 from src.experiments.protocol import RESEARCH_DG_PROTOCOL, require_training_permission
 from src.experiments.run_support import committed_state, fingerprints, fits_session, snapshot_source
@@ -19,6 +19,8 @@ from src.utils.artifacts import records, sha256_file, write_json
 
 
 def prepare(city, workspace, model, strategy, seed):
+    if not supports_strategy(model, strategy):
+        raise ValueError('Choose a model and strategy from the declared research matrix')
     city, workspace = Path(city).resolve(), Path(workspace).resolve()
     identity = dict(schema=1, protocol=RESEARCH_DG_PROTOCOL, model=model, strategy=strategy,
                     seed=seed, epochs=RESEARCH_EPOCHS, cityscapes_root=str(city),
@@ -135,14 +137,17 @@ def run(city, workspace, archive, model, strategy, seed=42, session_hours=9.5,
             committed_state(run_dir, RESEARCH_EPOCHS)
             best = run_dir / 'best'
             selected = verified_state(best)
-            write_json(workspace / 'frozen_candidate.json', dict(
+            candidate = dict(
                 protocol=RESEARCH_DG_PROTOCOL, model=model, strategy=strategy, seed=seed,
                 completed_epochs=completed, selected_epoch=selected['epoch'],
                 cityscapes_val_miou=selected['best_miou'], checkpoint='run/best',
                 weights_sha256=sha256_file(best / 'model.safetensors'),
                 config_sha256=sha256_file(best / 'config.json'),
                 plan_sha256=sha256_file(workspace / 'plan.json'),
-                initialization=json.loads((run_dir / 'initialization.json').read_text(encoding='utf-8'))))
+                initialization=json.loads((run_dir / 'initialization.json').read_text(encoding='utf-8')))
+            if strategy in {'s4', 's5'}:
+                candidate['followup'] = yaml.safe_load(config.read_text(encoding='utf-8'))['research_dg'][strategy]
+            write_json(workspace / 'frozen_candidate.json', candidate)
             status = 'training_complete'
         if completed:
             from scripts.plot_research_run import plot

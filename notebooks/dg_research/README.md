@@ -1,13 +1,13 @@
 # DG dựa trên đặc trưng · Notebook GPU
 
-SegNeXt-B và SegFormer-B2 là hai backbone kiểm chứng. Ma trận chính có tám lượt độc lập, mỗi lượt **20 epoch, seed 42**. S0 là đối chứng chung, S1–S3 là các chiến thuật cần so sánh. Hiện còn thiếu **SegNeXt-B S3** và **SegFormer-B2 S0–S3**.
+SegNeXt-B và SegFormer-B2 là hai backbone kiểm chứng. Mỗi lượt chạy độc lập **20 epoch, seed 42**. S0 là đối chứng cho S1–S5. Hiện có kết quả SegNeXt-B S0–S2. Các lượt còn lại có thể chạy song song nếu GPU cho phép.
 
 [Bảng kết quả thực nghiệm](../../results/COMPARISON.md) · [Bằng chứng SegNeXt-B S0–S2](../../results/dg_research_segnext_b_seed42/README.md)
 
-| Mô hình | S0 · Đối chứng | S1 · Căn chỉnh hiệp phương sai | S2 · Tương phản theo lớp | S3 · Kết hợp |
-| --- | --- | --- | --- | --- |
-| SegFormer-B2 | [S0](segformer_b2/s0.ipynb) | [S1](segformer_b2/s1.ipynb) | [S2](segformer_b2/s2.ipynb) | [S3](segformer_b2/s3.ipynb) |
-| SegNeXt-B | [S0](segnext_b/s0.ipynb) | [S1](segnext_b/s1.ipynb) | [S2](segnext_b/s2.ipynb) | [S3](segnext_b/s3.ipynb) |
+| Mô hình | S0 · Đối chứng | S1 · Căn chỉnh hiệp phương sai | S2 · Tương phản theo lớp | S3 · Kết hợp | S4 · Fourier | S5 · DINOv2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SegFormer-B2 | [S0](segformer_b2/s0.ipynb) | [S1](segformer_b2/s1.ipynb) | [S2](segformer_b2/s2.ipynb) | [S3](segformer_b2/s3.ipynb) | [S4](segformer_b2/s4.ipynb) | [S5](segformer_b2/s5.ipynb) |
+| SegNeXt-B | [S0](segnext_b/s0.ipynb) | [S1](segnext_b/s1.ipynb) | [S2](segnext_b/s2.ipynb) | [S3](segnext_b/s3.ipynb) | [S4](segnext_b/s4.ipynb) | [S5](segnext_b/s5.ipynb) |
 
 ## Chạy trên Kaggle
 
@@ -29,9 +29,9 @@ Import [notebook chấm ACDC](eval_research_acdc.ipynb), gắn ZIP code, ACDC v�
 
 ## Công thức chung
 
-Train toàn bộ **2.975 ảnh Cityscapes**, bao gồm ảnh lẻ cuối epoch, và chấm trên **500 ảnh Cityscapes val**. Khung ảnh 512 × 1024, nhãn 19 lớp, ignore 255, batch 2, tích lũy gradient 4 và AMP FP16. Encoder khởi tạo từ ImageNet và đầu phân đoạn được khởi tạo mới. Cả bốn lượt dùng cùng xác suất ghép cặp augmentation và cùng CE + Dice trên từng phiên bản ảnh. Hai loss bổ sung có trọng số cố định, tăng dần trong bốn epoch đầu. [Cấu hình DG](../../configs/dg/research.yaml) · [Cấu hình tối ưu](../../configs/recipes/source_20epoch.yaml)
+Train toàn bộ **2.975 ảnh Cityscapes**, bao gồm ảnh lẻ cuối epoch, và chấm trên **500 ảnh Cityscapes val**. Khung ảnh 512 × 1024, nhãn 19 lớp, ignore 255, batch 2, tích lũy gradient 4 và AMP FP16. Encoder khởi tạo từ ImageNet và đầu phân đoạn được khởi tạo mới. Mọi lượt dùng cùng xác suất ghép cặp augmentation và cùng CE + Dice trên từng phiên bản ảnh. Các loss bổ sung tăng dần trọng số trong bốn epoch đầu. [Cấu hình DG](../../configs/dg/research.yaml) · [Cấu hình tối ưu](../../configs/recipes/source_20epoch.yaml)
 
-S1 dùng một tầng sớm của encoder. S2 lấy đặc trưng trước bộ phân loại của decoder. Tham chiếu từ ảnh gốc được tách gradient ở hai loss phụ để giảm bộ nhớ, đồng thời nhánh ảnh gốc vẫn học CE + Dice. Cả hai cơ chế chỉ tham gia khi train. Khi triển khai, một checkpoint nhận một ảnh RGB. ACDC được dành cho lượt đánh giá sau khi khóa checkpoint.
+S1 dùng một tầng sớm của encoder. S2 lấy đặc trưng trước bộ phân loại của decoder. S4 thay một phần view đổi màu bằng view trộn biên độ Fourier của hai ảnh nguồn trong batch. S5 dùng DINOv2-B đóng băng khi huấn luyện, tải checkpoint đã định danh qua Internet. Mọi lượt khi suy luận dùng một checkpoint nhận một ảnh RGB. ACDC được dành cho bước chấm sau khi khóa checkpoint. [Cấu hình S4 và S5](../../configs/dg/research_followups.yaml)
 
 ## Tạo lại notebook và ZIP nguồn từ repo
 
@@ -41,4 +41,4 @@ python -m scripts.build_dg_research_notebooks
 
 Lệnh sinh notebook và `outputs/kaggle/dg_research/project-code-dg-research-acdc.zip` cho lượt mới. Nếu cần đóng gói lại một lượt cũ để resume, giữ bản code dùng lúc bắt đầu. Có thể truyền bản ZIP code-only gốc qua `--training-code <file.zip>` để ghép với evaluator hiện hành. Lưu ZIP code cùng output của mỗi lượt.
 
-Các notebook DeepLab là đối chứng tùy chọn. Thêm `--include-deeplab` khi cần sinh lại. [Lệnh chung cho cả nhóm](../README.md) · [Đề xuất hai chiến thuật tiếp theo](../../research/SEGNEXT_B2_FOLLOWUPS.md)
+Các notebook DeepLab là đối chứng tùy chọn. Thêm `--include-deeplab` khi cần sinh lại. [Lệnh chung cho cả nhóm](../README.md) · [Kế hoạch S4 và S5](../../research/SEGNEXT_B2_FOLLOWUPS.md)

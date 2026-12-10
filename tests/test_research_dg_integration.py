@@ -5,11 +5,11 @@ import zipfile
 import pytest
 import torch
 
-from src.experiments.dg_research import compose_research, STRATEGIES
+from src.experiments.dg_research import FOLLOW_UPS, STRATEGIES, compose_research, supports_strategy
 from src.models.registry import build_model, load_checkpoint, RESEARCH_MODEL_NAMES
 from src.training.dg import paired_batch
 from src.training.losses import SegmentationLoss
-from src.training.research_dg import backward_feature_batch
+from src.training.research_dg import backward_feature_batch, validate_feature_settings
 
 
 def _config(model, strategy, path):
@@ -17,16 +17,18 @@ def _config(model, strategy, path):
     return compose_research(model, strategy, data, path)
 
 
-def test_research_recipe_controls_all_four_strategies(tmp_path):
-    configs = [_config(model, strategy, tmp_path) for model in RESEARCH_MODEL_NAMES for strategy in STRATEGIES]
+def test_research_recipe_controls_all_strategies(tmp_path):
+    configs = [_config(model, strategy, tmp_path) for model in RESEARCH_MODEL_NAMES for strategy in STRATEGIES
+               if supports_strategy(model, strategy)]
     first = configs[0]
     for cfg in configs:
         assert cfg['train'] == first['train']
         assert cfg['data'] == first['data']
         assert cfg['loss'] == {'name': 'ce_dice', 'dice_weight': .5}
         assert cfg['train']['epochs'] == 20 and cfg['train']['drop_last'] is False
+        validate_feature_settings(cfg['research_dg'])
         for key, value in cfg['research_dg'].items():
-            if key != 'strategy':
+            if key not in ('strategy', *FOLLOW_UPS):
                 assert value == first['research_dg'][key]
 
 
@@ -44,7 +46,7 @@ def test_paired_research_objectives_backpropagate_with_an_odd_final_batch(name, 
     settings = _config(name, 's0', tmp_path)['research_dg']
     step = next(index for index in range(100) if paired_batch(settings, 42, 0, index))
 
-    for strategy in STRATEGIES:
+    for strategy in ('s0', 's1', 's2', 's3'):
         model.zero_grad(set_to_none=True)
         result = backward_feature_batch(model, batch, criterion, scaler, 1, torch.device('cpu'),
                                         {**settings, 'strategy': strategy}, 42, 0, step)
@@ -53,6 +55,48 @@ def test_paired_research_objectives_backpropagate_with_an_odd_final_batch(name, 
         assert (result['contrast'] is not None) == (strategy in {'s2', 's3'})
         assert all(parameter.grad is not None and torch.isfinite(parameter.grad).all()
                    for parameter in model.parameters() if parameter.requires_grad)
+
+
+@pytest.mark.parametrize('name', ('segformer_b2', 'segnext_b'))
+def test_followups_backpropagate_with_both_backbones(name, tmp_path, monkeypatch):
+    from src.foundation import model as foundation
+    from src.training.research_teacher import DINOv2Teacher
+
+    build_teacher = foundation.load_transformer
+    tiny = dict(hidden_size=32, num_hidden_layers=2, num_attention_heads=2,
+                intermediate_size=64, image_size=28, patch_size=14)
+    monkeypatch.setattr(foundation, 'load_transformer',
+                        lambda config: build_teacher(dict(config, tiny_backbone=tiny)))
+    device = torch.device('cpu')
+    model = build_model({'model': {'name': name, 'initialization': 'random'}}).train()
+    pixels = torch.rand(2, 3, 64, 96) * .6
+    pixels[1] += .35
+    labels = torch.randint(0, 19, (2, 64, 96))
+    labels[:, :, :24] = 255
+    batch = dict(pixel_values=pixels, styled_pixel_values=pixels * .7, labels=labels)
+    criterion = SegmentationLoss('ce_dice')
+    scaler = torch.amp.GradScaler('cuda', enabled=False)
+    for strategy in FOLLOW_UPS:
+        settings = _config(name, strategy, tmp_path)['research_dg']
+        step = next(index for index in range(100) if paired_batch(settings, 42, 0, index))
+        if strategy == 's4':
+            settings['s4']['probability'] = 1.0
+        state = torch.random.get_rng_state()
+        teacher = DINOv2Teacher(settings['s5'], device) if strategy == 's5' else None
+        assert torch.equal(state, torch.random.get_rng_state())
+        model.zero_grad(set_to_none=True)
+        report = backward_feature_batch(model, batch, criterion, scaler, 1, device, settings, 42, 0, step,
+                                        teacher=teacher, rgb_stats=([0.485, .456, .406], [.229, .224, .225]))
+        assert report['paired'] and math.isfinite(report['objective'])
+        if teacher is None:
+            assert report['fourier']
+            single = {key: value[:1] for key, value in batch.items()}
+            result = backward_feature_batch(model, single, criterion, scaler, 1, device, settings, 42, 0, step)
+            assert 'fourier' not in result and math.isfinite(result['objective'])
+        else:
+            assert math.isfinite(report['distillation']) and report['distillation'] > 0
+            assert all(not p.requires_grad and p.grad is None for p in teacher.parameters())
+        assert all(p.grad is not None and p.grad.isfinite().all() for p in model.parameters() if p.requires_grad)
 
 
 def test_segnext_registry_checkpoint_roundtrip(tmp_path):

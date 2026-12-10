@@ -1,0 +1,11 @@
+# S4/S5 are independent extensions to S0. Legacy S0–S3 settings stay unchanged.
+s4:
+  probability: 0.5
+  alpha: [0.15, 0.35]
+  cutoff: 0.08
+s5:
+  backbone: dinov2_vitb14
+  revision: f9e44c814b77203eaa57a6bdbbd535f21ede1415
+  sha256: d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841
+  image_size: [224, 448]
+  weight: 0.1

@@ -6,7 +6,7 @@ Project nhận một ảnh đường phố và dự đoán một trong 19 lớp 
 
 **[Mở bảng kết quả chung](results/COMPARISON.md)** · [Bằng chứng theo đợt](results/README.md) · [Chọn notebook Kaggle](notebooks/README.md)
 
-**So sánh chính của báo cáo** thuộc hướng [DG dựa trên đặc trưng](notebooks/dg_research/README.md). Hai backbone kiểm chứng là SegNeXt-B và SegFormer-B2. Các lượt S0–S3 dùng chung trainer, Cityscapes train 2.975 ảnh, Cityscapes val500 để chọn best và ACDC val406 để chấm. S0 là đối chứng để đo đóng góp của S1, S2 và S3. DeepLab là đối chứng tùy chọn.
+**So sánh chính của báo cáo** thuộc hướng [DG dựa trên đặc trưng](notebooks/dg_research/README.md). Hai backbone kiểm chứng là SegNeXt-B và SegFormer-B2. Các lượt S0–S5 dùng chung trainer, Cityscapes train 2.975 ảnh, Cityscapes val500 để chọn best và ACDC val406 để chấm. S0 là đối chứng của từng chiến thuật. DeepLab là đối chứng tùy chọn cho S0–S3.
 
 ## Thành viên mới bắt đầu từ đâu?
 

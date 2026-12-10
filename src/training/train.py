@@ -276,10 +276,14 @@ def main(argv=None, on_epoch_committed=None):
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    teacher = None
     if feature_settings is not None:
         if device.type != 'cuda':
             raise ValueError('Enable GPU for the feature-study training run')
         from src.training.research_dg import backward_feature_batch, feature_epoch_report
+        if feature_settings['strategy'] == 's5':
+            from src.training.research_teacher import DINOv2Teacher
+            teacher = DINOv2Teacher(feature_settings['s5'], device)
     if cfg.get('training_policy') == 'supervised_comparison_20e_v1':
         if cfg['train']['epochs'] != 20 or cfg.get('early_stopping'):
             raise ValueError('Research comparisons require20 epochs without early stopping')
@@ -527,7 +531,8 @@ def main(argv=None, on_epoch_committed=None):
             group_size = min(accumulation, epoch_batches - group_start)
             if feature_settings is not None:
                 info = backward_feature_batch(model, batch, criterion, scaler, group_size, device,
-                    feature_settings, seed, epoch, step, amp_enabled=amp_enabled, amp_dtype=amp_dtype)
+                    feature_settings, seed, epoch, step, amp_enabled=amp_enabled, amp_dtype=amp_dtype,
+                    teacher=teacher, rgb_stats=(train.mean, train.std))
                 losses.append(info['objective'])
                 dg_batches.append(info)
                 dg_source_presentations += len(batch['labels'])
